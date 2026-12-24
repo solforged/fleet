@@ -1,7 +1,7 @@
 # NVIDIA CUDA Muse Glimmer 1.5 + llama.cpp GGUF runtimes (`amarna` host env).
 # Pairs with `conf.d/local-models/mise.local-models.toml` and `omp`.
 #
-# Out-of-band CUDA prerequisites for `fleet-llama` (see `docs/omarchy.md`):
+# Out-of-band CUDA prerequisites for `fleet-llama` (see `conf.d/os/omarchy/README.md`):
 # - CUDA-enabled `llama-server` (e.g., AUR `llama.cpp-cuda` or an upstream
 #   `llama.cpp` CUDA build on PATH; intentionally not forced in `[bootstrap.packages]`).
 # - Hugging Face CLI `hf` via `uv tool install huggingface-hub`.
@@ -11,7 +11,7 @@
 FLEET_LOCAL_MODELS = "parakeet glimmer"
 
 [dotfiles]
-"~/.omp/agent/config.yml/local-glimmer" = { source = "glimmer-amarna.yml", merge = true, format = "yaml" }
+"~/.omp/agent/config.yml/local-glimmer" = { source = "glimmer.yml.tmpl", merge = true, format = "yaml", template = "tera" }
 "~/.omp/agent/extensions/muse-glimmer.ts" = { source = "extensions/muse-glimmer.ts", mode = "symlink" }
 "~/.omp/agent/extensions/llama-glimmer.ts" = { source = "extensions/llama-glimmer.ts", mode = "symlink" }
 "~/.local/bin/fleet-muse" = { source = "muse/fleet-muse", mode = "symlink" }

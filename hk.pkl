@@ -34,7 +34,7 @@ fi
 
 // Builtins.shellcheck and Builtins.shfmt use hk's `match_any` (glob + shebang
 // detection), so `conf.d/shell/bash/*.bash` and extensionless scripts in
-// `tasks/fleet/*`, `scripts/*`, and `conf.d/` are automatically covered.
+// `tasks/fleet/*` and `conf.d/` are automatically covered.
 local linters = new Mapping {
   ["taplo"] = Builtins.taplo
   ["taplo_format"] = Builtins.taplo_format

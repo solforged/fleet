@@ -29,4 +29,4 @@ if [[ "$bump" == "true" ]]; then
 fi
 
 mise "${lock_args[@]}"
-git diff --stat -- mise.lock locks/ 2>/dev/null || true
+git diff --stat -- 'mise*.lock' locks/ 2>/dev/null || true

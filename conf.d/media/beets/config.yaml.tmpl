@@ -1,6 +1,6 @@
-# Beets music library configuration for macOS workstations (beets 2.x).
+# Beets music library configuration (beets 2.x).
 
-directory: /Volumes/Data/Media/Music
+directory: {% if os() == "macos" %}/Volumes/Data/Media/Music{% else %}/mnt/codex/data/Media/Music{% endif %}
 # Keep SQLite state on local disk rather than an SMB mount.
 library: ~/.local/share/beets/library.db
 statefile: ~/.local/state/beets/state.pickle

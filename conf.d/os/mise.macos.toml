@@ -11,6 +11,10 @@
 self_update.auto = "1d"
 tool_update.self_update_first = true
 
+# Enforce Xcode Command Line Tools headlessly via softwareupdate before packages.
+[bootstrap.macos]
+command_line_tools = true
+
 [bootstrap.packages]
 # Modern Bash 5 + completions + preexec hook (aligns macOS with Omarchy's Bash).
 "brew:bash" = { os = "macos" }

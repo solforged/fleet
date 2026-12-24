@@ -1,4 +1,6 @@
 retry:
   fallbackChains:
     muse-inference/glimmer_1_5: []
+{%- if os() == "linux" %}
     llama-glimmer/glimmer_1_5_uncensored: []
+{%- endif %}

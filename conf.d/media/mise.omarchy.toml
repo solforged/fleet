@@ -1,7 +1,7 @@
 # Omarchy Linux media stack (`omarchy` trait: `amarna`).
 # Single owner of Arch/Omarchy media CLI & desktop viewer packages (never duplicated in
-# `conf.d/os/mise.omarchy.toml`), Linux beets configuration (`/mnt/codex/data/Media/Music`),
-# Orrery Dark viewer configs, and non-destructive media MIME merges.
+# `conf.d/os/mise.omarchy.toml`), Orrery Dark viewer configs, and non-destructive media
+# MIME merges. Cross-OS beets config is templated in `mise.workstation.toml`.
 
 [bootstrap.packages]
 # Media CLI tools & beets Chromaprint/ReplayGain dependencies (official Arch extra repo).
@@ -20,7 +20,6 @@
 "pacman:zathura-pdf-mupdf" = "latest"
 
 [dotfiles]
-"~/.config/beets/config.yaml" = { source = "beets/config-linux.yaml", mode = "symlink" }
 "~/.config/mpv/mpv.conf" = { source = "mpv/mpv.conf", mode = "symlink" }
 "~/.config/imv/config" = { source = "imv/config", mode = "symlink" }
 "~/.config/zathura/zathurarc" = { source = "zathura/zathurarc", mode = "symlink" }

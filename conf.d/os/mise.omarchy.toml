@@ -1,7 +1,7 @@
 # Omarchy 4.6+ ("Quattro") module: mise settings, additive OS packages,
 # Hyprland Lua overrides, and lifecycle hooks.
 #
-# Ownership invariants (see docs/omarchy.md):
+# Ownership invariants (see conf.d/os/omarchy/README.md):
 # - Never duplicate Omarchy core packages (omarchy, omarchy-settings, hyprland,
 #   quickshell, foot, pipewire, wireplumber, mise, grim, slurp, wl-clipboard).
 # - Never manage /usr/share/omarchy, /etc/skel, /etc/mise, ~/.local/share/omarchy,

@@ -53,5 +53,5 @@ mise "${upgrade_args[@]}"
 
 if [[ "$dry_run" != "true" && "$open_pr" != "true" ]]; then
   mise lock --global --platform "$platforms"
-  git diff --stat -- mise.lock locks/ 2>/dev/null || true
+  git diff --stat -- 'mise*.lock' locks/ 2>/dev/null || true
 fi

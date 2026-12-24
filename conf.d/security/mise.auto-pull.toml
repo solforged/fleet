@@ -7,7 +7,7 @@
 # and user-owned `mise` state non-root.
 
 [dotfiles]
-"~/.local/bin/fleet-signed-pull" = { source = "../../scripts/signed-pull", mode = "symlink" }
+"~/.local/bin/fleet-signed-pull" = { source = "ssh/signed-pull", mode = "symlink" }
 
 [bootstrap.macos.launchd.daemons.signed-pull]
 program = "/Users/admin/.local/bin/fleet-signed-pull"

@@ -31,7 +31,7 @@ if [[ -n "$host_profile" ]]; then
   fi
 elif [[ ! -f "${repo_root}/miserc.local.toml" && -z "${MISE_ENV:-}" ]]; then
   printf 'error: no miserc.local.toml found and MISE_ENV is unset.\n' >&2
-  printf 'Pass --host <hyperion|amarna|aster|sigil> or copy miserc.local.toml.example -> miserc.local.toml.\n' >&2
+  printf 'Pass --host <hyperion|amarna|aster|sigil> or write env = ["<host>"] to miserc.local.toml.\n' >&2
   exit 1
 fi
 

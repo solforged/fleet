@@ -469,7 +469,7 @@ reset_abbrs
 source "$SCRIPT_DIR/abbreviations.bash"
 
 run_expand "cdd"
-assert_eq "abbreviations: cdd" "$EXP_LINE" "cd ~/src/dotfiles"
+assert_eq "abbreviations: cdd" "$EXP_LINE" "cd ~/.config/mise"
 run_expand "cdw"
 assert_eq "abbreviations: cdw" "$EXP_LINE" "cd ~/wiki"
 run_expand "gs"

@@ -1,7 +1,7 @@
 # Tern remote user systemd service on Omarchy (Plane 2, direct UDP 8376 over Tailscale).
 # Deployed to ~/.config/systemd/user/dev.mise.tern-remote.service via `mise bootstrap`.
 #
-# One-time host prerequisites on a fresh Omarchy install (see docs/omarchy.md):
+# One-time host prerequisites on a fresh Omarchy install (see conf.d/os/omarchy/README.md):
 #   sudo loginctl enable-linger "$USER"
 #   sudo systemctl enable --now tailscaled pcscd.socket
 

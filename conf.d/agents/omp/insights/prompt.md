@@ -17,7 +17,7 @@ Draft a concise Markdown report with four sections:
 
 1. Workflow snapshot: session counts across harnesses and projects, outcome mix, recurring friction modes, and any `stats.db` anomaly highlights (skip raw spend tables already covered by `/stats`).
 
-2. Command and draft scorecard: actual usage of existing omp commands and local drafts. Flag local drafts with 3 or more uses to graduate into `~/src/dotfiles`, drafts with 0 uses after 14 or more days to prune, and managed commands that repeatedly needed follow-up corrections.
+2. Command and draft scorecard: actual usage of existing omp commands and local drafts. Flag local drafts with 3 or more uses to graduate into `~/.config/mise`, drafts with 0 uses after 14 or more days to prune, and managed commands that repeatedly needed follow-up corrections.
 
 3. Actionable proposals: at most 8 ranked rows (`#`, pattern, evidence with counts and harnesses, target form, proposed name), keeping patterns backed by at least two sessions or clear repeated friction. Route each proposal to its lightest form:
 
@@ -40,6 +40,6 @@ For each chosen action:
 
 1. Record the outcome with `fleet-insights decide --id <slug> --status <accepted|dismissed|graduated|pruned> --kind <kind> --name <name> [--reason <note>]`.
 2. For picked global omp commands or rules, write mutable draft Markdown files directly into `~/.omp/agent/commands/<name>.md` or `~/.omp/agent/rules/<name>.md`, list the written paths, and remind the user to run `/reload-plugins` in omp for immediate trial.
-3. For graduated drafts, shared skills, or global `AGENTS.md` bullets, update `~/src/dotfiles` (`conf.d/agents/omp/commands/`, `conf.d/agents/omp/rules/`, `conf.d/agents/skills/<name>/SKILL.md`, or `conf.d/agents/shared/AGENTS.md`), remove any superseded local draft file once ready to switch, stage new files with `git add`, verify with `mise run -g fleet:plan` and `hk check`, and apply with `mise run -g fleet:sync`.
+3. For graduated drafts, shared skills, or global `AGENTS.md` bullets, update `~/.config/mise` (`conf.d/agents/omp/commands/`, `conf.d/agents/omp/rules/`, `conf.d/agents/skills/<name>/SKILL.md`, or `conf.d/agents/shared/AGENTS.md`), remove any superseded local draft file once ready to switch, stage new files with `git add`, verify with `mise run -g fleet:plan` and `hk check`, and apply with `mise run -g fleet:sync`.
 4. For pruned local drafts, delete the unused file in `~/.omp/agent/commands/` or `~/.omp/agent/rules/`.
 5. For repo-local commands, skills, or `AGENTS.md` bullets, write directly inside that repository.

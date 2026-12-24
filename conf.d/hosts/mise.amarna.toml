@@ -23,7 +23,7 @@ STEAM_FORCE_DESKTOPUI_SCALING = "1.25"
 
 # Codex NAS CIFS credentials (0600, managed out-of-band by fnox — never committed to git).
 # Populate with: fnox set --file ~/.config/codex/smb.cred
-# Reference in /etc/fstab (see docs/omarchy.md) for non-blocking tailnet automount at /mnt/codex/data.
+# Reference in /etc/fstab (see conf.d/os/omarchy/README.md) for non-blocking tailnet automount at /mnt/codex/data.
 "~/.config/codex/smb.cred" = { mode = "fnox", permissions = "0600" }
 
 # Clean /etc drop-ins in paths Omarchy does not ship (automatically elevated via sudo).

@@ -1,8 +1,8 @@
 # Cross-OS media CLI configuration (`workstation` trait: `hyperion`, `amarna`, `aster`).
-# Platform packages and beets library paths live in `mise.macos-desktop.toml`
-# and `mise.omarchy.toml`.
+# Platform packages live in `mise.macos-desktop.toml` and `mise.omarchy.toml`.
 
 [dotfiles]
+"~/.config/beets/config.yaml" = { source = "beets/config.yaml.tmpl", mode = "template" }
 "~/.config/yt-dlp/config" = { source = "yt-dlp/config", mode = "symlink" }
 
 # Pre-create XDG state/data dirs for beets SQLite library and import logs.

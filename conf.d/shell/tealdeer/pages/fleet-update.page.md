@@ -1,6 +1,6 @@
 # fleet-update
 
-> Day-to-day fleet maintenance from `~/src/dotfiles` (or adopted `~/.config/mise`).
+> Day-to-day fleet maintenance from `~/.config/mise`.
 
 - Preview planned host changes without applying:
 

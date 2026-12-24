@@ -1,3 +1,0 @@
-retry:
-  fallbackChains:
-    muse-inference/glimmer_1_5: []
