@@ -54,4 +54,5 @@ fi
 
 # 4. Remind about omarchy-update-mise running next with MISE_MINIMUM_RELEASE_AGE=0 mise up.
 log "Note: omarchy-update-mise runs next with MISE_MINIMUM_RELEASE_AGE=0 mise up."
-log "To re-assert pinned global lockfile versions afterward, run: mise install --locked (or mise run -g fleet:sync)"
+log "It also rewrites mise.lock and .mise/locks. fleet:sync restores them; after a direct omarchy update, run:"
+log "  cd ~/.config/mise && git restore -- mise.lock .mise/locks && git clean -fd -- .mise/locks && mise install --locked --include-task-tools"

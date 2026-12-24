@@ -27,6 +27,20 @@ if [[ -d /usr/share/omarchy ]] && command -v omarchy >/dev/null 2>&1; then
   is_omarchy=true
 fi
 
+# `omarchy update` ends with `MISE_MINIMUM_RELEASE_AGE=0 mise up`, which rewrites
+# these lockfiles. Step 2 restores them, so refuse to start with edits it would lose.
+lock_paths=(mise.lock .mise/locks)
+restore_locks=false
+if [[ "$no_os" != "true" && "$is_omarchy" == "true" ]] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  restore_locks=true
+  lock_changes="$(git status --porcelain -- "${lock_paths[@]}")"
+  if [[ -n "$lock_changes" ]]; then
+    printf 'Lockfiles have uncommitted changes:\n%s\n' "$lock_changes" >&2
+    printf 'Commit them, or discard them with: git restore --staged --worktree -- mise.lock .mise/locks && git clean -fd -- .mise/locks\n' >&2
+    [[ "$dry_run" == "true" ]] || exit 1
+  fi
+fi
+
 # 1. Fast-forward fleet repo checkout when clean and tracking a remote.
 if [[ "$no_pull" != "true" ]] && git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
   if [[ "$dry_run" == "true" ]]; then
@@ -40,9 +54,16 @@ fi
 if [[ "$no_os" != "true" ]]; then
   if [[ "$is_omarchy" == "true" ]]; then
     if [[ "$dry_run" == "true" ]]; then
-      printf '[dry-run] Would run: omarchy update (followed by mise install --locked)\n'
+      printf '[dry-run] Would run: omarchy update\n'
+      if [[ "$restore_locks" == "true" ]]; then
+        printf '[dry-run] Would restore: %s\n' "${lock_paths[*]}"
+      fi
     else
       omarchy update
+      if [[ "$restore_locks" == "true" ]]; then
+        git restore -- "${lock_paths[@]}"
+        git clean -fdq -- .mise/locks
+      fi
     fi
   elif [[ "$(uname -s)" == "Darwin" ]] && command -v brew >/dev/null 2>&1; then
     if [[ "$dry_run" == "true" ]]; then
@@ -64,7 +85,7 @@ else
   mise bootstrap --yes
 fi
 
-# 4. Re-assert locked global tools (critical after Omarchy's `MISE_MINIMUM_RELEASE_AGE=0 mise up`).
+# 4. Install the locked tool versions (on Omarchy, from the lockfiles restored in step 2).
 if [[ -f "${repo_root}/mise.lock" ]]; then
   if [[ "$dry_run" == "true" ]]; then
     printf '[dry-run] Would run: mise install --locked --include-task-tools\n'

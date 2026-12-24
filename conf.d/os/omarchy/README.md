@@ -50,11 +50,14 @@ Omarchy guards against raw `pacman -Syu` / `yay -Syu` because direct upgrades sk
 
 ### Critical Gotchas & Mitigations
 
-1. **`MISE_MINIMUM_RELEASE_AGE=0 mise up`:** Near the end of `omarchy update`, `omarchy-update-mise` still runs `MISE_MINIMUM_RELEASE_AGE=0 mise up` across global tools on Omarchy 4.6.3. That bypasses `minimum_release_age = "24h"` and can bump unpinned globals.
-   - **Mitigation:** Root `config.toml` sets `lockfile = true` and `minimum_release_age = "24h"`, and `conf.d/os/mise.omarchy.toml` sets `tool_update.global_auto = false`, `tool_update.self_update_first = false`, and `self_update.auto = false`. After `omarchy update` finishes, re-assert pinned versions from `mise.lock` with:
+1. **`MISE_MINIMUM_RELEASE_AGE=0 mise up`:** Near the end of `omarchy update`, `omarchy-update-mise` still runs `MISE_MINIMUM_RELEASE_AGE=0 mise up` across global tools on Omarchy 4.6.3. That bypasses `minimum_release_age = "24h"`, can bump unpinned globals, and rewrites `mise.lock` and `.mise/locks/` to match.
+   - **Mitigation:** Root `config.toml` sets `lockfile = true` and `minimum_release_age = "24h"`, and `conf.d/os/mise.omarchy.toml` sets `tool_update.global_auto = false`, `tool_update.self_update_first = false`, and `self_update.auto = false`. `mise run -g fleet:sync` restores the lockfiles after `omarchy update`, then installs the locked versions. It stops before updating if the lockfiles have uncommitted changes. After running `omarchy update` directly, restore them first, or `mise install --locked` keeps the bumped versions:
 
      ```bash
-     mise install --locked
+     cd ~/.config/mise
+     git restore -- mise.lock .mise/locks
+     git clean -fd -- .mise/locks
+     mise install --locked --include-task-tools
      ```
 
      `conf.d/os/omarchy/hooks/post-update.d/50-fleet-reconcile` runs immediately before `omarchy-update-mise` to verify hygiene, preview `mise bootstrap plan` and `mise bootstrap linux systemd-units status`, and print this reminder.
