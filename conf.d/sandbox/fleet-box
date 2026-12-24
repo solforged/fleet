@@ -8,7 +8,7 @@ import { readdir } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { agents, checkoutName, inside, isSecret, mounts, parseArgs, runsOnHost } from "./plan.mjs";
+import { agents, alternatePath, checkoutName, inside, isSecret, mounts, parseArgs, runsOnHost } from "./plan.mjs";
 
 const here = dirname(realpathSync(fileURLToPath(import.meta.url)));
 const home = realpathSync(homedir());
@@ -69,7 +69,10 @@ function gitLink(checkout) {
   const link = join(checkout, ".git");
   if (!existsSync(link)) return {};
   const gitDir = readFileSync(link, "utf8").replace(/^gitdir: /, "").trim();
-  return { gitDir, objects: readlinkSync(join(gitDir, "objects")) };
+  const objects = readlinkSync(join(gitDir, "objects"));
+  const list = join(objects, "info/alternates");
+  const alternates = existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(Boolean) : [];
+  return { gitDir, objects, alternates };
 }
 
 function identity() {
@@ -85,7 +88,7 @@ function identity() {
   return { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email };
 }
 
-async function run({ gondolin, settings, agent, args, memory, checkout, sub }) {
+async function run({ gondolin, settings, agent, args, memory, project, checkout, sub }) {
   const { VM, createHttpHooks, nativeMounts } = gondolin;
   const definition = agents[agent];
   const state = join(root, agent, "state");
@@ -103,9 +106,9 @@ async function run({ gondolin, settings, agent, args, memory, checkout, sub }) {
     allowedInternalHosts: settings.allowedInternalHosts ?? [],
     secrets,
   });
-  const { gitDir, objects } = gitLink(checkout);
+  const { gitDir, objects, alternates = [] } = gitLink(checkout);
   const plan = mounts({
-    home, checkout, gitDir, objects, state, policy, memory,
+    home, project, checkout, gitDir, objects, alternates, state, policy, memory,
     policyDir: definition.policyDir,
     srcSecrets: await findSecrets(join(home, "src")),
     extra: settings.mounts,
@@ -144,20 +147,26 @@ async function run({ gondolin, settings, agent, args, memory, checkout, sub }) {
       if [ -n "$5" ]; then
         echo "gitdir: $5" >"$4/.git"
         printf '[core]\\n\\trepositoryformatversion = 0\\n\\tbare = false\\n' >"$5/config"
+        printf '%s' "$7" >"$6/info/alternates"
       fi
       awk -F: -v uid="$1" '$3 == uid { print $1; exit }' /etc/passwd`,
-      { argv: [String(uid), String(gid), home, checkout, gitDir ?? ""] },
+      {
+        argv: [
+          String(uid), String(gid), home, project, gitDir ?? "", objects ?? "",
+          alternates.map((_, index) => `${alternatePath(index)}\n`).join(""),
+        ],
+      },
     );
     if (!setup.ok) throw new Error(`VM setup failed: ${setup.stderr.trim()}`);
     const file = join(state, definition.setupFile);
     const prepared = await vm.exec(
       ["/bin/sh", "-c", 'node -e "$1" "$2" "$3" && chown "$4" "$2"', "setup",
-        definition.setup, file, checkout, `${uid}:${gid}`],
+        definition.setup, file, project, `${uid}:${gid}`],
     );
     if (!prepared.ok) throw new Error(`agent setup failed: ${prepared.stderr.trim()}`);
 
     const command = ["/bin/sh", "-c", 'exec su -p -s /bin/sh "$0" -c \'cd "$1" && shift && exec "$@"\' -- box "$@"',
-      setup.stdout.trim(), join(checkout, sub), agent, ...args];
+      setup.stdout.trim(), join(project, sub), agent, ...args];
     const tty = process.stdin.isTTY && process.stdout.isTTY;
     const proc = vm.exec(command, tty
       ? { pty: true, stdin: true, stdout: "pipe", stderr: "pipe" }
@@ -204,7 +213,7 @@ async function main() {
   const checkout = ovnfs("new", "--name", name, "--rule", "hidden secret & !tracked", top).trim().split("\n").at(-1);
   let code = 1;
   try {
-    code = await run({ ...options, gondolin, settings, checkout, sub });
+    code = await run({ ...options, gondolin, settings, project: top, checkout, sub });
   } finally {
     if (options.land) land(name);
     else say(`kept checkout ${name}`);

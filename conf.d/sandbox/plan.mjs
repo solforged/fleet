@@ -11,8 +11,8 @@ export const agents = {
       skipDangerousModePermissionPrompt: true,
       sandbox: { enabled: false },
     },
-    // Each session has a new path, which would ask about folder trust. Runs in the VM: the
-    // agent can write to its state, and the host must not follow a link it left there.
+    // Answers the first-run and folder trust questions. Runs in the VM: the agent can write to
+    // its state, and the host must not follow a link it left there.
     setup: `const fs = require("node:fs");
       const [file, folder] = process.argv.slice(1);
       let state = {};
@@ -94,29 +94,37 @@ export function runsOnHost(path) {
   );
 }
 
+export const alternatePath = (index) => `/run/fleet-box/objects/${index}`;
+
 export function inside(root, path) {
   const rel = relative(root, path);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !rel.startsWith(sep));
 }
 
-// Host paths keep their location in the guest, so git links and session logs stay valid.
-export function mounts({ home, checkout, gitDir, objects, state, policy, policyDir, memory, srcSecrets, extra = [] }) {
+// Host paths keep their location in the guest. The checkout takes the project's own place, so
+// agents find their earlier sessions, which they file by path.
+export function mounts({
+  home, project, checkout, gitDir, objects, alternates = [], state, policy, policyDir, memory, srcSecrets, extra = [],
+}) {
   const same = (path, options = {}) => ({ host: path, guest: path, ...options });
   return [
     same(join(home, "src"), { readonly: true, hide: srcSecrets }),
-    // git obeys programs named in these files. Keep the agent's versions in VM memory, so git
-    // on the host never reads them.
-    same(checkout, { hide: gitDir ? ["/.git"] : [], hideWriteMode: "tmpfs" }),
+    ...(memory ? [same(join(home, "wiki"), { hide: ["/.obsidian"] })] : []),
+    // After ~/src and ~/wiki, so that it wins when one of them is the project. git obeys
+    // programs named in the hidden files. Keep the agent's versions in VM memory, so git on the
+    // host never reads them.
+    { host: checkout, guest: project, hide: gitDir ? ["/.git"] : [], hideWriteMode: "tmpfs" },
     ...(gitDir
       ? [
           same(gitDir, {
             hide: ["/config", "/config.lock", "/config.worktree", "/commondir", "/hooks", "/info"],
             hideWriteMode: "tmpfs",
           }),
-          same(objects),
+          // It names the project's own objects by path, and the checkout covers that path.
+          same(objects, { hide: ["/info/alternates"], hideWriteMode: "tmpfs" }),
+          ...alternates.map((host, index) => ({ host, guest: alternatePath(index), readonly: true })),
         ]
       : []),
-    ...(memory ? [same(join(home, "wiki"), { hide: ["/.obsidian"] })] : []),
     same(state),
     { host: policy, guest: policyDir, readonly: true },
     ...extra.map(({ host, guest }) => ({ host, guest, readonly: true })),

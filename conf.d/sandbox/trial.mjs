@@ -159,10 +159,9 @@ async function agent(gondolin, image) {
     mounts: [{ host: join(work, "claude"), guest: "/opt/claude" }],
   }));
   try {
-    const start = performance.now();
-    const output = await new Promise((resolve, reject) => {
+    const claude = (...args) => new Promise((resolve, reject) => {
       let text = "";
-      const child = spawn(process.execPath, [join(here, "fleet-box"), "claude", "-p", "run the trial"], {
+      const child = spawn(process.execPath, [join(here, "fleet-box"), "claude", "-p", ...args], {
         cwd: app,
         env: { ...env, FLEET_BOX_GONDOLIN: gondolin, CLAUDE_CODE_OAUTH_TOKEN: "trial-real-value" },
         stdio: ["ignore", "pipe", "pipe"],
@@ -171,11 +170,15 @@ async function agent(gondolin, image) {
       for (const stream of [child.stdout, child.stderr]) stream.on("data", (chunk) => (text += chunk));
       child.on("error", reject).on("close", () => resolve(text.trim()));
     });
+    const start = performance.now();
+    const output = await claude("run the trial");
     report("Claude Code in the VM", `${Math.round(performance.now() - start)} ms, said: ${output.replaceAll("\n", " | ")}`);
     report("command output", (model.seen.result ?? "none").replaceAll("\n", " | "));
     report("token swapped in by the host", [...model.seen.tokens].some((token) => token.includes("trial-real-value")));
     report("host project after landing", readFileSync(join(app, "file"), "utf8").trim().replaceAll("\n", ","));
     report("host commits", git("log", "--format=%s").replaceAll("\n", ","));
+    await claude("--continue", "again");
+    report("--continue finds the first session", model.seen.history.includes("run the trial") && model.seen.history.includes("again"));
   } finally {
     model.close();
     spawnSync("ovnfs", ["stop"], { env, stdio: "ignore" });

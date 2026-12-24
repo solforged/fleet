@@ -3,7 +3,7 @@
 import { createServer } from "node:http";
 
 export async function fakeModel({ command, address = "127.0.0.1" }) {
-  const seen = { tokens: new Set(), result: undefined };
+  const seen = { tokens: new Set(), result: undefined, history: "" };
   const server = createServer((request, response) => {
     let body = "";
     request.on("data", (chunk) => (body += chunk));
@@ -26,6 +26,7 @@ function reply(response, message, command, seen) {
   const result = message.messages
     .flatMap(({ content }) => (Array.isArray(content) ? content : []))
     .find(({ type }) => type === "tool_result");
+  if (message.stream) seen.history = JSON.stringify(message.messages);
   if (result) seen.result = typeof result.content === "string" ? result.content : JSON.stringify(result.content);
   const base = { id: "msg_fake", type: "message", role: "assistant", model: message.model };
   if (!message.stream) {

@@ -4,9 +4,11 @@ import { checkoutName, inside, isSecret, mounts, parseArgs, runsOnHost } from ".
 
 const base = {
   home: "/home/sol",
+  project: "/home/sol/src/app",
   checkout: "/home/sol/checkouts/app-box-1",
   gitDir: "/state/git/app-box-1",
   objects: "/state/bases/b/objects",
+  alternates: ["/home/sol/src/app/.git/objects"],
   state: "/state/claude/state",
   policy: "/state/claude/policy",
   policyDir: "/etc/claude-code",
@@ -16,19 +18,26 @@ const base = {
 
 test("only the checkout, its git data, memory and agent state are writable", () => {
   const writable = mounts(base).filter(({ readonly }) => !readonly).map(({ guest }) => guest);
-  assert.deepEqual(writable, [base.checkout, base.gitDir, base.objects, "/home/sol/wiki", base.state]);
+  assert.deepEqual(writable, ["/home/sol/wiki", base.project, base.gitDir, base.objects, base.state]);
 });
 
 test("--no-memory leaves the wiki out", () => {
   assert(!mounts({ ...base, memory: false }).some(({ host }) => host.endsWith("wiki")));
 });
 
+test("the checkout wins when the wiki is the project", () => {
+  const wiki = mounts({ ...base, project: "/home/sol/wiki" }).filter(({ guest }) => guest === "/home/sol/wiki");
+  assert.equal(wiki.at(-1).host, base.checkout);
+});
+
 test("git settings the agent writes never reach the host", () => {
   const byHost = new Map(mounts(base).map((mount) => [mount.host, mount]));
   assert.deepEqual(byHost.get(base.checkout), {
-    host: base.checkout, guest: base.checkout, hide: ["/.git"], hideWriteMode: "tmpfs",
+    host: base.checkout, guest: base.project, hide: ["/.git"], hideWriteMode: "tmpfs",
   });
   assert.equal(byHost.get(base.gitDir).hideWriteMode, "tmpfs");
+  assert.deepEqual(byHost.get(base.objects).hide, ["/info/alternates"]);
+  assert.equal(byHost.get(base.alternates[0]).readonly, true);
   for (const path of ["/config", "/commondir", "/hooks"]) assert(byHost.get(base.gitDir).hide.includes(path));
 });
 

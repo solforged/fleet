@@ -13,7 +13,7 @@ fleet-box --keep claude        # leave the result in its checkout for review
 
 | | In the VM |
 | --- | --- |
-| Current project | A writable ovnfs checkout, without untracked secret files |
+| Current project | A writable ovnfs checkout at the project's own path, without untracked secret files |
 | `~/src` | Read-only, with secret files hidden |
 | `~/wiki` | Writable, with `.obsidian` hidden. Absent with `--no-memory` |
 | Rest of the home folder | Absent |
@@ -56,7 +56,7 @@ node conf.d/sandbox/trial.mjs
 
 ## Known gaps
 
-- `claude --continue` does not find earlier sessions, because each one has a new checkout path.
+- `claude --continue` finds earlier sandboxed sessions, but not ones you ran outside the sandbox.
 - Commits made in the VM are not signed.
 - Docker in the VM is untested.
 - Only Claude Code is supported so far.
