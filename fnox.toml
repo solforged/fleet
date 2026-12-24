@@ -14,10 +14,11 @@ env = "exec"
 enabled = true
 
 # MCP broker contract for coding agents (agy, omp, claude-code):
-# Omit `get_secret` so agents run commands with scrubbed output or request
-# user-approved access rather than reading raw secret values directly.
+# Offer only `request_secret`, where the user enters a value the agent never sees.
+# `get_secret` returns raw values. `exec` runs any command outside the agent's
+# sandbox with secrets in its environment: https://fnox.jdx.dev/guide/mcp.html
 [mcp]
-tools = ["exec", "request_secret"]
+tools = ["request_secret"]
 
 # Read-only 1Password Service Account scoped solely to the `Agents` vault.
 # Enroll once per host into the host-local age provider with `env = false`:

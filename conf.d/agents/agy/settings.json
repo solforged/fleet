@@ -1,5 +1,6 @@
 {
   "altScreenMode": "always",
+  "enableTerminalSandbox": true,
   "notifications": true,
   "runningLightSpeed": "fast",
   "showFeedbackSurvey": false,
@@ -10,6 +11,6 @@
     "enabled": true,
     "type": "command"
   },
-  "toolPermission": "always-proceed",
+  "toolPermission": "proceed-in-sandbox",
   "verbosity": "high"
 }

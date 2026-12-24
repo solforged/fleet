@@ -43,6 +43,10 @@ tool_update.global_auto = false
 "pacman:xdg-terminal-exec" = "latest"
 "pacman:zenity" = "latest"
 
+# Claude Code's Linux sandbox; `failIfUnavailable` stops it from starting without them.
+"pacman:bubblewrap" = { env = "claude-code" }
+"pacman:socat" = { env = "claude-code" }
+
 # Secondary terminal and browser (`brave-bin` is in Omarchy's `[omarchy]` OPR;
 # media packages live in conf.d/media/mise.omarchy.toml).
 "pacman:ghostty" = "latest"

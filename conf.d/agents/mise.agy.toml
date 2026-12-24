@@ -14,8 +14,10 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 # Shared global instructions (matches `agy` global discovery and `omarchy agent instructions`)
 "~/.gemini/config/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
 
-# Mutable CLI settings: seed defaults only when missing, enforce fleet overrides
-"~/.gemini/antigravity-cli/settings.json/defaults" = { source = "agy/defaults.json", merge = "missing", format = "json", permissions = "0600" }
+# Mutable CLI settings: seed defaults only when missing, enforce fleet overrides.
+# The sandbox hides ~/.config, so the seeded rules let commands read the mise and
+# Git config. They are seeds because a merge would replace rules you add in `agy`.
+"~/.gemini/antigravity-cli/settings.json/defaults" = { source = "agy/defaults.json.tmpl", template = "tera", merge = "missing", format = "json", permissions = "0600" }
 "~/.gemini/antigravity-cli/settings.json/fleet" = { source = "agy/settings.json", merge = true, format = "json", permissions = "0600" }
 
 # Lifecycle hooks (strict camelCase protojson, 0600)

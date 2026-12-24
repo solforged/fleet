@@ -78,11 +78,13 @@
     ]
   },
   "sandbox": {
+    "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
     "enabled": true,
     "excludedCommands": [
       "ovnfs *"
     ],
+    "failIfUnavailable": true,
     "filesystem": {
       "allowWrite": [
         "~/checkouts",
