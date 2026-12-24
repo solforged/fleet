@@ -1,7 +1,6 @@
 # Opt-in Hermes Agent harness (`hermes` trait env, `hyperion` only).
-# Desktop (`/Applications/Hermes Agent.app`) installs via `brew-cask:hermes-desktop`
-# below. Install the CLI (`~/.local/bin/hermes`) out of band with:
-#   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive --no-gateway-service
+# The README's enrollment steps install the CLI (`~/.local/bin/hermes`) with the
+# upstream script and load the gateway.
 # Avoid PyPI `hermes-agent` (stale at 0.19.0), Homebrew formula `hermes-agent`
 # (stale at 0.22.4), bare `uv tool install`, and `hermes gateway install`:
 # upstream v1.1.0+ expects `$HERMES_HOME/hermes-agent` + `hermes pm`, and this
@@ -57,6 +56,5 @@ vault:
 # Managed gateway LaunchAgent rendered via `[dotfiles]` (`mode = "template"`)
 # instead of `[bootstrap.macos.launchd.agents]` so Hermes retains its required
 # `ai.hermes.gateway` label, `LimitLoadToSessionType = Aqua`, `ExitTimeOut = 60`,
-# and `Umask = 63`. Load with:
-#   launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/ai.hermes.gateway.plist
+# and `Umask = 63`.
 "~/Library/LaunchAgents/ai.hermes.gateway.plist" = { source = "hermes/ai.hermes.gateway.plist.tmpl", mode = "template", permissions = "0644" }

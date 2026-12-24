@@ -20,9 +20,7 @@ enabled = true
 tools = ["exec", "request_secret"]
 
 # Read-only 1Password Service Account scoped solely to the `Agents` vault.
-# Enroll once per host into the host-local age provider with `env = false`:
-#   fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age-se --env false -g   # macOS
-#   fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age --env false -g      # Linux
+# The README's enrollment steps store its token once per host.
 [providers.op]
 type = "1password"
 vault = "Agents"
@@ -39,10 +37,9 @@ piv-primary = "age1tag1q2xxhz6gm9v3jvk2k4ud94fpa9p0l6rvg6fushf0zcpdcpdmdzgf5a3p3
 piv-backup = "age1tag1qvjk8kdulzd5kxq7sxc2f85zw7lgkfa2v68suxrsfx5k7rpfzc0ry9fudtt"
 
 # --- Host-local provider templates (enroll in `~/.config/fnox/config.toml`) ---
-# macOS Secure Enclave (`age-plugin-se`):
-#   age-plugin-se keygen -o ~/.config/fnox/age-se.txt --access-control=any-biometry-or-passcode
-#   chmod 600 ~/.config/fnox/age-se.txt
+# The README's enrollment steps create the key files.
 #
+# macOS Secure Enclave (`age-plugin-se`):
 # [providers.age-se]
 # type = "age"
 # key_file = "~/.config/fnox/age-se.txt"
@@ -53,8 +50,6 @@ piv-backup = "age1tag1qvjk8kdulzd5kxq7sxc2f85zw7lgkfa2v68suxrsfx5k7rpfzc0ry9fudt
 # sigil = "age1se1..."
 #
 # Linux LUKS2 host key (`amarna`):
-#   age-keygen -o ~/.config/fnox/age.txt && chmod 600 ~/.config/fnox/age.txt
-#
 # [providers.age]
 # type = "age"
 # key_file = "~/.config/fnox/age.txt"

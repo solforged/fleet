@@ -1,24 +1,13 @@
 # Omarchy 4.6+ ("Quattro") module: mise settings, additive OS packages,
 # Hyprland Lua overrides, and lifecycle hooks.
 #
-# Ownership invariants (see conf.d/os/omarchy/README.md):
-# - Never duplicate Omarchy core packages (omarchy, omarchy-settings, hyprland,
-#   quickshell, foot, btop, pipewire, wireplumber, mise, grim, slurp, wl-clipboard).
-# - Never manage /usr/share/omarchy, /etc/skel, /etc/mise, ~/.local/share/omarchy,
-#   or ~/.local/state/omarchy (active theme fragments and migration markers).
-# - Never run raw `pacman -Syu` / `yay -Syu`; OS upgrades belong to `omarchy update`
-#   (dispatched by `mise run -g fleet:sync`).
-# - Keep login shell as /usr/bin/bash; conf.d/shell/ appends a clean ~/.bashrc/fleet block.
-# - If Omarchy Cinque shifts packaging (e.g., pacvamp or Flatpak per omacom/omarchy#13155),
-#   only the `[bootstrap.packages]` section below needs to change.
+# See conf.d/os/omarchy/README.md for the paths Omarchy owns and how to update.
+# Never duplicate Omarchy core packages here (omarchy, omarchy-settings, hyprland,
+# quickshell, foot, btop, pipewire, wireplumber, mise, grim, slurp, wl-clipboard).
 
 [settings]
 # pacman / `omarchy update` is the sole owner of the mise binary on Omarchy.
 # Never let mise self-update over a pacman-managed binary.
-# Omarchy's `/etc/mise/conf.d/omarchy.toml` already sets `upgrade.auto_prune = false`
-# and `hook_env.cache_ttl = "5s"`, and `/etc/mise/conf.d/omarchy-tools.toml` declares
-# no tools on Omarchy 4.6+ (system packages replaced lazy shims, so `disable_tools`
-# is not needed).
 self_update.auto = false
 tool_update.self_update_first = false
 tool_update.global_auto = false
@@ -54,9 +43,7 @@ tool_update.global_auto = false
 "pacman:obsidian" = { env = "personal" }
 "pacman:signal-desktop" = { env = "personal" }
 
-# Gaming stack (`gaming` trait env; `[multilib]` is enabled by default in
-# `/etc/pacman.conf` on Omarchy for `steam`, `umu-launcher`, and `lib32-*`).
-# Zero AUR tail needed: `protontricks` is in `[extra]` and `umu-launcher` is in `[multilib]`.
+# Gaming stack (`gaming` trait env).
 "pacman:steam" = { env = "gaming" }
 "pacman:gamemode" = { env = "gaming" }
 "pacman:lib32-gamemode" = { env = "gaming" }
@@ -73,10 +60,6 @@ tool_update.global_auto = false
 # omarchy/themes/, but the wallpapers are large binaries, so clone them instead.
 [bootstrap.repos]
 "~/.local/share/solforge-theme" = { url = "https://github.com/solforged/solforge-theme.git", ref = "77471acb6e1a0f11a8f60c0891c6e3102b652e9f" }
-
-# Cinque-ready Flatpak seam (uncomment if moving sandboxed GUI apps to Flatpak):
-# "flatpak:md.obsidian.Obsidian" = { env = "personal" }
-# "flatpak:org.signal.Signal" = { env = "personal" }
 
 [dotfiles]
 # Hyprland Lua user override files (hyprland.lua bootstraps Omarchy defaults first;
@@ -100,9 +83,6 @@ tool_update.global_auto = false
 "~/.config/omarchy/themes" = { source = "omarchy/themes", mode = "symlink-each" }
 "~/.config/omarchy/backgrounds/orrery" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-dark", mode = "symlink" }
 "~/.config/omarchy/backgrounds/orrery-light" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-light", mode = "symlink" }
-
-# Optional seam when custom Quickshell plugins are added:
-# "~/.config/omarchy/plugins" = { source = "omarchy/plugins", mode = "symlink-each" }
 
 # GUI-mutated Omarchy shell configuration (edited by omarchy-settings & `omarchy plugin`).
 # Track history locally so rollbacks stay easy without fighting graphical edits.

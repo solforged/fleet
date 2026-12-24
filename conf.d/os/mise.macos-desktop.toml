@@ -19,9 +19,7 @@
 "brew-cask:signal" = { os = "macos", env = "personal" }
 "brew-cask:steam" = { os = "macos", env = "gaming" }
 
-# Note: Tern.app is declared via `brew-cask:stencil-tern` in
-# `conf.d/terminals/mise.macos-desktop.toml`. Ioskeley Mono Term (solforge-theme)
-# has no official Homebrew cask; install it out of band.
+# Ioskeley Mono Term (solforge-theme) has no Homebrew cask; install it by hand.
 
 [dotfiles]
 "~/.config/skhd/skhdrc" = { source = "macos/skhd/skhdrc", mode = "symlink" }

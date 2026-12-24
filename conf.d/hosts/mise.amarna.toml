@@ -47,7 +47,4 @@ owner = "root"
 group = "root"
 mode = "0644"
 
-# NVIDIA / CUDA notes (managed by Omarchy & Arch rather than forced by bootstrap):
-# - Driver stack: `linux-omarchy-nvidia-open` + `nvidia-utils` + `lib32-nvidia-utils` (for 32-bit gaming).
-# - Local AI / CUDA: Omarchy 4.6 ships native local/tailnet AI agent support; install
-#   `pacman:cuda` or `pacman:python-huggingface-hub` as needed for local GGUF/CUDA builds.
+# Omarchy installs the NVIDIA drivers; see conf.d/os/omarchy/README.md for CUDA setup.

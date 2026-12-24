@@ -1,20 +1,9 @@
 # Shared agent CLIs, global instructions, skills, and hooks (`agents` trait env).
 # Node >= 24 (required by the ESM hooks below) is provided by `conf.d/tools/mise.toml`.
 #
-# Release-age & pinning policy:
-# - Global `minimum_release_age = "24h"` filters brand-new releases for 24 hours.
-# - Disable each agent CLI's built-in self-updater so versions remain governed
-#   by `mise.lock` and reviewable `mise run -g fleet:upgrade --bump --pr` PRs.
-# - For urgent security fixes that must bypass the 24h cooldown, pin an exact
-#   version explicitly or run `mise lock --global --bump`.
-
-# --- Out-of-band / passive agent CLIs ---
-# - Fleet-managed agent CLIs are declared in the sibling `mise.toml`.
-# - `hermes` CLI (NousResearch/hermes-agent): install on `hyperion` via upstream
-#   `install.sh --non-interactive --no-gateway-service` (`~/.local/bin/hermes`);
-#   Desktop installs via `brew-cask:hermes-desktop` in `mise.hermes.toml`.
-# - `claude-code`: invoke on demand (`npx @anthropic-ai/claude-code`) or add
-#   `"npm:@anthropic-ai/claude-code" = "latest"` there if a global binary is desired.
+# The sibling `mise.toml` declares the agent CLIs. Turn off each CLI's own updater so
+# `mise.lock` decides its version. For an urgent security fix that can't wait out the
+# 24-hour cooldown, pin an exact version.
 
 [dotfiles]
 "~/.agents/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }

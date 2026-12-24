@@ -1,7 +1,5 @@
 # Cross-OS portable CLI tools and scratch runtimes.
 # Backend preference: packslip: -> aqua: -> github: -> cargo:.
-# Exact versions and checksums across macos-arm64 and linux-x64 are locked in
-# root `mise.lock` via `mise run -g fleet:lock`.
 # Project toolchains stay out of global tools (declare them per repo in `mise.toml`).
 
 [tools]
