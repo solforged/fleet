@@ -1,0 +1,8 @@
+# Opus 5 responses average ~510 words vs ~158 for Opus 4.5 (LM Arena
+# analysis); verbosity is the top Claude Code style complaint. Counts
+# prose words only (code is excluded).
+extends: metric
+message: "Over 1,200 words of prose (%s). Cut recaps, restated context, and sections nobody asked for."
+level: warning
+formula: words
+condition: "> 1200"

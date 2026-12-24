@@ -32,4 +32,3 @@
 "~/.config/navi/cheats" = { source = "navi/cheats", mode = "symlink-each" }
 "~/.config/tealdeer/config.toml" = { source = "tealdeer/config.toml", mode = "symlink" }
 "~/.config/tealdeer/pages" = { source = "tealdeer/pages", mode = "symlink-each" }
-"~/.config/yt-dlp/config" = { source = "yt-dlp/config", mode = "symlink" }

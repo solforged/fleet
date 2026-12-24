@@ -1,0 +1,24 @@
+# Announcing a point instead of making it. "worth noting/naming" runs
+# ~10x more often in Opus 5 than Fable 5 (hyperdev.matsuoka.com);
+# "why X matters"/"this matters" lead Graphite's Opus 5.5 phrase counts
+# (via tracysheen.com); the rest from claudisms.ai and tropes.fyi.
+extends: existence
+message: "Signposting: '%s'. Make the point directly."
+level: warning
+ignorecase: true
+tokens:
+  - 'worth (?:noting|naming|flagging|calling out|stating|mentioning|pointing out|emphasizing|highlighting|sitting with|knowing|saying)'
+  - 'it(?:''|’)s important to (?:note|remember|understand|recognize)'
+  - 'let(?:''|’)s (?:dive|dig) in(?:to)?'
+  - 'let(?:''|’)s (?:break (?:this|it|that) down|unpack)'
+  - 'I want to be (?:careful|precise|exact|clear|upfront) (?:here|about)'
+  - '(?:this|that|which) brings (?:me|us) back to'
+  - 'I keep coming back to'
+  - 'here(?:''|’)s (?:where|what) (?:it gets interesting|I landed|I(?:''|’)d push back|most people miss|I found)'
+  - 'why (?:this|it|that) matters'
+  - '(?:this|that) matters because'
+  - 'in (?:conclusion|summary)'
+  - 'to sum (?:it )?up'
+  - 'key takeaways?'
+  - 'long story short'
+  - 'put differently'

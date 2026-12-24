@@ -1,0 +1,10 @@
+# Dash-stacked asides. One pair per paragraph is ordinary; more reads as
+# model output (Opus 5 uses ~2.3x Opus 4.5's em dashes per LM Arena
+# analysis). Also catches the spaced en dash and "--" substitutes models
+# fall back to when told to avoid em dashes.
+extends: occurrence
+message: "More than two dashes in one paragraph. Use commas, parentheses, or separate sentences."
+level: warning
+scope: paragraph
+max: 2
+token: '—|\s–\s|\s--\s'

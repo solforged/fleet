@@ -1,0 +1,8 @@
+# Headings over short sections: structure standing in for content.
+# Fires past one subheading per 20 prose words: sections of a sentence
+# or two. Runbooks with short sections over code blocks stay under it.
+extends: metric
+message: "Heading density %s per 1,000 words. Merge thin sections into paragraphs."
+level: suggestion
+formula: (heading_h2 + heading_h3 + heading_h4) * 1000 / (words + 1)
+condition: "> 50"

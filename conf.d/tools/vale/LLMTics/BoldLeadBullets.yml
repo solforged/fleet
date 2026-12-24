@@ -1,0 +1,9 @@
+# "- **Label**: explanation" lists in place of prose. Common in Claude
+# and ChatGPT Markdown (tropes.fyi, Wikipedia). Fires once per document
+# past three such items.
+extends: occurrence
+message: "More than three bold-lead bullets. Consider prose or a plain list."
+level: suggestion
+scope: raw
+max: 3
+token: '(?m)^\s*(?:[-*+]|\d+\.)\s+\*\*[^*\n]+\*\*'

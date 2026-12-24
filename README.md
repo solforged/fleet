@@ -21,15 +21,16 @@ See [Omarchy Runbook](docs/omarchy.md) for Omarchy 4.6+ ownership boundaries, ha
 ├── miserc.local.toml.example   # Copy to gitignored miserc.local.toml per host
 ├── config.toml                 # Single root config: lockfile, 24h cooldown, [secrets.fnox], [vars]
 ├── mise.lock                   # Multi-platform global lockfile (macos-arm64, linux-x64)
-├── conf.d/                     # 9 unnumbered, 1-level-deep folder fragments
+├── conf.d/                     # 10 unnumbered, 1-level-deep folder fragments
 │   ├── agents/                 # Agent CLIs (omp, ovnfs, obsidian-headless)
 │   ├── editors/                # Neovim (nvim/init.lua, colorschemes)
 │   ├── hosts/                  # Purely additive host deltas (mise.{hyperion,amarna,aster,sigil}.toml + amarna/)
-│   ├── os/                     # OS slices: macos/ (update policy, Homebrew, skhd, defaults) & omarchy/ (pacman/aur, Hyprland, hooks)
+│   ├── media/                  # beets, yt-dlp, and Linux viewers (mpv, imv, zathura, mimeapps.list)
+│   ├── os/                     # OS slices: macos/ (update policy, Homebrew, Touch ID sudo_local, Tailscale, skhd, defaults) & omarchy/ (pacman/aur, Hyprland, hooks)
 │   ├── security/               # Two-plane SSH/Tern, 1Password agent, fnox merge, auto-pull
-│   ├── shell/                  # Bash 5, starship, atuin, bat, btop, navi, tealdeer, yt-dlp
+│   ├── shell/                  # Bash 5, starship, atuin, bat, btop, navi, tealdeer
 │   ├── terminals/              # ghostty/ (config, themes) & tern/ (themes, settings merges, Omarchy systemd unit)
-│   ├── tools/                  # Cross-OS portable CLIs (packslip -> aqua -> github -> cargo)
+│   ├── tools/                  # Cross-OS portable CLIs (packslip -> aqua -> github -> cargo), deno, XDG vale + LLMTics
 │   └── vcs/                    # git/, jj/, lazygit/, gh/ (desktop, linux, headless variants)
 ├── tasks/fleet/                # Executable #MISE + #USAGE fleet tasks
 ├── scripts/
@@ -56,7 +57,8 @@ Opt-in traits (`macos-desktop`, `tailnet-sshd`, `controller`, `headless`, `auto-
 - **Binary provenance (`packslip`):** Tools publishing signed `packslip.sigstore.json` release manifests (`fnox`, `hk`, `packslip`) install via `mise`'s built-in `packslip:` backend with TOFU signer pinning (`mise packslip pins`), cryptographic digest verification, and automatic completions/man pages. Other portable CLIs prefer `aqua:`, then `github:`, then `cargo:`.
 - **Hybrid lockfile + self-update:** `config.toml` enforces `lockfile = true`, `lockfile_platforms = ["macos-arm64", "linux-x64"]`, and `minimum_release_age = "24h"`. Hosts reconcile deterministically via `mise install --locked`, while bumps flow through `mise run -g fleet:upgrade --bump --pr`. Standalone macOS enables `self_update.auto = "1d"` in `conf.d/os/mise.macos.toml`; Omarchy keeps it disabled in `conf.d/os/mise.omarchy.toml` so `pacman` / `omarchy update` owns `/usr/bin/mise`.
 - **Secrets broker (`fnox`):** `fnox.toml` sets top-level `env = "exec"`, `[audit] enabled = true`, and `[mcp] tools = ["exec", "request_secret"]` (omitting `get_secret`), merged into `~/.config/fnox/config.toml` (`0600`) without clobbering host-local keys. macOS protects `OP_SERVICE_ACCOUNT_TOKEN` (`env = false`) with Secure Enclave (`age-plugin-se`), Linux uses a host `age` key on LUKS2, YubiKey 5C Nano PIV Slot 82 public keys provide break-glass recovery, and `fnox forward serve` handles whitelisted SSH forwarding to headless hosts.
-- **Two-plane SSH & signed pushes:** Tailscale SSH stays disabled everywhere. Plane 1 (Tailnet OpenSSH TCP 22) serves `hyperion`, `amarna`, and `sigil` via `Fleet SSH` + YubiKey FIDO2 break-glass keys (forwarding disabled); `aster` has no inbound `tailnet-sshd` and no outbound fleet aliases. Plane 2 (Tern remote UDP 8376) serves `neos` and controllers without granting TCP 22 OpenSSH access. Local commits stay unsigned; `hk.pkl` and `git/pre-push` scan with `gitleaks` and require trusted `G` signatures before pushing `main`, and `sigil` verifies signatures fail-closed before pulling.
+- **Two-plane SSH & signed pushes:** Tailscale SSH stays disabled everywhere (`conf.d/os/` ships the macOS `~/.local/bin/tailscale` app shim on workstations and a `tailscaled` LaunchDaemon on `sigil`). Plane 1 (Tailnet OpenSSH TCP 22) serves `hyperion`, `amarna`, and `sigil` via `Fleet SSH` + YubiKey FIDO2 break-glass keys (forwarding disabled); `aster` has no inbound `tailnet-sshd` and no outbound fleet aliases. Plane 2 (Tern remote UDP 8376) serves `neos` and controllers without granting TCP 22 OpenSSH access. Local commits stay unsigned; `hk.pkl` and `git/pre-push` scan with `gitleaks` and require trusted `G` signatures before pushing `main`, and `sigil` verifies signatures fail-closed before pulling.
+- **OS polish & XDG writing tools:** macOS provisions `/etc/pam.d/sudo_local` (`root:wheel`, `0644`) with `pam_reattach.so` before `pam_tid.so` so Touch ID `sudo` works inside Tern/tmux and survives OS updates. Prose linting (`vale` + `LLMTics` in `conf.d/tools/`) deploys strictly under XDG (`~/.config/vale/.vale.ini` and `~/.local/share/vale/styles/LLMTics`, with zero `~/.vale.ini` in `$HOME` and no global `VALE_CONFIG_PATH`), so project-local `.vale.ini` files always override cleanly.
 
 ## Fresh-Machine Bootstrap
 

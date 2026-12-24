@@ -1,0 +1,32 @@
+# Older-generation and era vocabulary (GPT-4 through GPT-5.x, Opus 5.5
+# Graphite counts via tracysheen.com), plus coding-agent idioms recent
+# Claude models lean on. Each word has legitimate uses, so this stays a
+# suggestion.
+extends: existence
+message: "Model-era vocabulary: '%s'. Prefer a plain, specific word."
+level: suggestion
+ignorecase: true
+tokens:
+  - 'delv(?:e|es|ed|ing)'
+  - tapestry
+  - 'testament to'
+  - 'plays? an? (?:pivotal|crucial|key|vital) role'
+  - 'underscor(?:e|es|ed|ing) (?:the|its) (?:importance|need|value|significance)'
+  - 'highlighting (?:the|its) (?:importance|significance)'
+  - '(?:marks|marking|represents) a (?:significant |major |fundamental )?shift'
+  - 'evolving landscape'
+  - 'looking ahead'
+  - 'adds? another layer'
+  - 'rather than simply'
+  - 'paradigm shift'
+  - 'game[- ]chang(?:er|ing)'
+  - 'seamless(?:ly)?'
+  - 'in today(?:''|’)s (?:fast-paced|rapidly evolving|digital|modern)'
+  - 'navigat(?:e|ing) the complexities'
+  - quietly
+  - 'unlock(?:s|ing)? the (?:full )?(?:power|potential)'
+  - backstop
+  - fiddly
+  - 'sharp edges?'
+  - 'belt[- ]and[- ]suspenders'
+  - 'blast radius'

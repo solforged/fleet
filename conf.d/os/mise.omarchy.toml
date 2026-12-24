@@ -45,13 +45,8 @@ disable_tools = ["codex", "opencode"]
 "pacman:xdg-terminal-exec" = "latest"
 "pacman:zenity" = "latest"
 
-# Secondary terminal and media stack.
+# Secondary terminal (media packages live in conf.d/media/mise.omarchy.toml).
 "pacman:ghostty" = "latest"
-"pacman:mpv" = "latest"
-"pacman:mpv-mpris" = "latest"
-"pacman:imv" = "latest"
-"pacman:zathura" = "latest"
-"pacman:zathura-pdf-mupdf" = "latest"
 
 # Personal workstation apps (`personal` trait env).
 "pacman:obsidian" = { env = "personal" }

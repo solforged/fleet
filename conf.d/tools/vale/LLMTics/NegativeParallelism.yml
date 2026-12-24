@@ -1,0 +1,16 @@
+# "It's not X, it's Y" and its variants: the most-reported structural
+# tell across Claude and ChatGPT (tropes.fyi; "not just X, but Y" in 6%
+# of 328,744 ChatGPT messages per the Washington Post analysis).
+extends: existence
+message: "Negative parallelism: '%s'. Assert Y; drop the strawman X."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '\bnot (?:just|only|merely|simply) [^.;!?]{1,60}?(?:,|;|—|\s–\s|\s--\s)\s*(?:but|it(?:''|’)s|it is|they(?:''|’)re|that(?:''|’)s)\b'
+  - '\b(?:it|this|that)(?:(?:''|’)s not| is not| isn(?:''|’)t| was not| wasn(?:''|’)t) [^.;!?]{1,50}?(?:\.|;|,|—|\s–\s|\s--\s)\s*(?:it|this|that)(?:(?:''|’)s| is| was)\b'
+  - '\bnot because [^.;!?]{1,60}?,? but because\b'
+  - '\bless about [^.;!?]{1,40}?,? (?:and )?more about\b'
+  - '\bno [\w-]+(?: [\w-]+)?\. no [\w-]+(?: [\w-]+)?\. (?:just|only) \w'
+  - '\bnot only\b[^.;!?]{1,60}?\bbut also\b'
+  - '\bis more than (?:just )?an? [\w-]+(?: [\w-]+)?(?:,|;|—)\s*it\b'

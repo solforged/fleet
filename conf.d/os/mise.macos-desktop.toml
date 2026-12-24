@@ -3,10 +3,7 @@
 # and desktop preferences never touch it.
 
 [bootstrap.packages]
-# --- Workstation formulae & media dependencies ---
-"brew:ffmpeg" = { os = "macos" }
-"brew:flac" = { os = "macos" }
-"brew:chromaprint" = { os = "macos" }
+# --- Workstation formulae (media CLI packages live in conf.d/media/) ---
 "brew:koekeishiya/formulae/skhd" = { os = "macos" }
 
 # --- Workstation GUI casks & fonts ---
@@ -27,6 +24,7 @@
 
 [dotfiles]
 "~/.config/skhd/skhdrc" = { source = "macos/skhd/skhdrc", mode = "symlink" }
+"~/.local/bin/tailscale" = { source = "macos/scripts/tailscale-shim", mode = "symlink" }
 
 # Map Caps Lock (0x700000039) -> F13 (0x700000068) with zero tap delay without Karabiner.
 [bootstrap.macos.launchd.daemons.capslock-f13]

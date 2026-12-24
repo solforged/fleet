@@ -1,0 +1,23 @@
+# Stock figurative phrasing from recent Claude models: the
+# "X wearing Y's clothing" family (26 hits in 12 Opus 5 sessions, 0 in
+# Fable 5, per hyperdev.matsuoka.com), plus claudisms.ai entries.
+extends: existence
+message: "Stock metaphor: '%s'. Use the literal claim."
+level: warning
+ignorecase: true
+tokens:
+  - 'wearing (?:a|an|the) [\w-]+(?:''|’)s clothing'
+  - '(?:a|an) [\w-]+ dressed (?:up )?as (?:a|an)'
+  - 'doing (?:a lot of|all the|most of the|real|the heavy|some heavy) (?:heavy )?(?:lifting|work)'
+  - 'earns? (?:its|their) (?:keep|place)'
+  - 'earning (?:its|their) keep'
+  - 'sit(?:ting)? with (?:that|this|it)'
+  - '(?:hits|lands|strikes) (?:the )?hardest'
+  - 'smoking gun'
+  - 'carr(?:y|ies|ying) the (?:argument|weight)'
+  - 'the (?:shape|physics) of the (?:problem|work|change|argument|system|thing)'
+  - 'where the (?:complexity|risk|work|tension|cost) (?:actually |really )?lives'
+  - 'the seam between'
+  - 'we(?:''|’)ve (?:seen this movie|been here) before'
+  - '(?:is|was) the unlock'
+  - 'and the trap is'

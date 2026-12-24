@@ -1,0 +1,22 @@
+# Candor and importance markers that inflate a claim instead of
+# supporting it. "load-bearing" is the signature Opus 4.6+ tic
+# (mareksuppa.com/til/load-bearing; ~2x Opus 4.5 per LM Arena analysis);
+# "honest"/"genuinely"/"full stop" per hyperdev.matsuoka.com and
+# explainx.ai Claudisms write-ups.
+extends: existence
+message: "Emphasis tic: '%s'. Say why it matters, or cut it."
+level: warning
+ignorecase: true
+tokens:
+  - 'load[- ]?bearing'
+  - '(?:highest|high)[- ]leverage'
+  - genuinely
+  - honestly
+  - frankly
+  - 'to be (?:honest|frank|blunt)'
+  - 'the honest (?:answer|version|take|framing|accounting|truth|read)'
+  - 'full stop'
+  - 'cannot be overstated'
+  - 'the real (?:question|tension|story|unlock|win|lesson)'
+  - 'that(?:''|’)s the whole (?:point|game|trick|story)'
+  - 'the whole (?:game|ballgame)'

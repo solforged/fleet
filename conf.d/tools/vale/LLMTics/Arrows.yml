@@ -1,0 +1,10 @@
+# Arrows standing in for verbs in prose ("config -> rebuild"). Claude
+# favors "->" (tropes.fyi). Code spans and blocks are not linted.
+# Requires lowercase words on both sides so UI menu paths
+# ("Settings → Keys") pass.
+extends: existence
+message: "Arrow in prose: '%s'. Write the verb (becomes, calls, leads to)."
+level: suggestion
+nonword: true
+tokens:
+  - '\b[a-z][\w-]*\s*(?:→|⇒|->|=>)\s*[a-z]'

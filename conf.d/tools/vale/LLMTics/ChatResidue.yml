@@ -1,0 +1,22 @@
+# Assistant-to-user chat leftovers. Never right in committed prose.
+# Sources: Wikipedia "Signs of AI writing" (chat residue, cutoff
+# disclaimers); ChatGPT closing-offer complaints ("If you want, I can").
+extends: existence
+message: "Chat residue: '%s'. Delete it; committed prose has no conversation partner."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\bas an AI\b'
+  - '\bI hope (?:this|that) helps\b'
+  - '\b(?:great|good|excellent|fantastic) question\b'
+  - '\byou(?:''|’)re (?:absolutely|totally|completely|exactly) right\b'
+  - '(?:^|[.!?]\s+)(?:certainly|absolutely|of course|sure thing)!'
+  - '\bI(?:''|’)d be (?:happy|glad) to\b'
+  - '\bif you(?:''|’)d like,? I can\b'
+  - '\bif you want,? I can\b'
+  - '\bwould you like me to\b'
+  - '\bwant me to (?:draft|write|add|make|turn|put|create|walk|also|expand|build)\b'
+  - '\bas of my (?:last )?(?:knowledge )?(?:update|cutoff|training)\b'
+  - '\bbased on (?:the )?(?:available|provided) (?:information|sources|search results|context)\b'
+  - '\bno[- ]fluff\b'

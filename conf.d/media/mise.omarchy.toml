@@ -1,0 +1,30 @@
+# Omarchy Linux media stack (`omarchy` trait: `amarna`).
+# Single owner of Arch/Omarchy media CLI & desktop viewer packages (never duplicated in
+# `conf.d/os/mise.omarchy.toml`), Linux beets configuration (`/mnt/codex/data/Media/Music`),
+# Orrery Dark viewer configs, and non-destructive media MIME merges.
+
+[bootstrap.packages]
+# Media CLI tools & beets Chromaprint/ReplayGain dependencies (official Arch extra repo).
+"pacman:beets" = "latest"
+"pacman:python-pyacoustid" = "latest"
+"pacman:yt-dlp" = "latest"
+"pacman:ffmpeg" = "latest"
+"pacman:flac" = "latest"
+"pacman:chromaprint" = "latest"
+
+# Wayland media viewers (`mpv-mpris` auto-loads `/etc/mpv/scripts/mpris.so`).
+"pacman:mpv" = "latest"
+"pacman:mpv-mpris" = "latest"
+"pacman:imv" = "latest"
+"pacman:zathura" = "latest"
+"pacman:zathura-pdf-mupdf" = "latest"
+
+[dotfiles]
+"~/.config/beets/config.yaml" = { source = "beets/config-linux.yaml", mode = "symlink" }
+"~/.config/mpv/mpv.conf" = { source = "mpv/mpv.conf", mode = "symlink" }
+"~/.config/imv/config" = { source = "imv/config", mode = "symlink" }
+"~/.config/zathura/zathurarc" = { source = "zathura/zathurarc", mode = "symlink" }
+
+# Merge only PDF/image/video/audio MIME defaults so Omarchy's browser, editor, and
+# file-manager associations in ~/.config/mimeapps.list stay untouched.
+"~/.config/mimeapps.list/media" = { source = "mimeapps.list", merge = true, format = "ini" }

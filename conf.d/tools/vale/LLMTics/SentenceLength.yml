@@ -1,0 +1,7 @@
+# Opus 5 sentences run ~58% longer than Opus 4.5's (LM Arena analysis).
+extends: occurrence
+message: "Sentence over 35 words. Split it."
+level: suggestion
+scope: sentence
+max: 35
+token: '\b(\w+)\b'

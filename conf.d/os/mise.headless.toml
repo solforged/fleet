@@ -1,4 +1,4 @@
-# Always-on headless macOS power policy (`headless` trait: `sigil`).
+# Always-on headless macOS power policy and Tailscale daemon (`headless` trait: `sigil`).
 # mise has no dedicated [bootstrap.settings.macos.pmset] table, so an idempotent
 # capability-checked script is installed and run during the defaults phase.
 
@@ -10,3 +10,13 @@ mode = "0755"
 
 [bootstrap.hooks]
 post-defaults = "/usr/local/bin/fleet-pmset-headless"
+
+# System tailscaled daemon from `brew:tailscale` (`conf.d/os/mise.macos.toml`).
+# Keep Tailscale SSH disabled (`tailscale set --ssh=false`); Plane 1 OpenSSH runs
+# via `dev.mise.tailnet-sshd` and `dev.mise.tailnet-ssh-publish`.
+[bootstrap.macos.launchd.daemons.tailscaled]
+program = "/opt/homebrew/opt/tailscale/bin/tailscaled"
+run_at_load = true
+keep_alive = true
+stdout_path = "/var/log/fleet-tailscaled.log"
+stderr_path = "/var/log/fleet-tailscaled.log"

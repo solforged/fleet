@@ -1,0 +1,27 @@
+% media, yt-dlp, ffmpeg, beets
+
+# Download best video + audio with yt-dlp
+yt-dlp '<url>'
+
+# Extract audio only (FLAC/best) with yt-dlp
+yt-dlp -x --audio-format <audio_fmt> '<url>'
+
+# List available formats before downloading with yt-dlp
+yt-dlp -F '<url>'
+
+# Trim a media clip without re-encoding (stream copy)
+ffmpeg -ss <start_time> -to <end_time> -i <input_file> -c copy <output_file>
+
+# Remux a container (e.g., mkv to mp4) without re-encoding
+ffmpeg -i <input_file> -c copy <output_file>
+
+# Extract audio track from video to FLAC
+ffmpeg -i <input_file> -vn -c:a flac <output_file>.flac
+
+# Import an album directory into beets
+beet import <dir>
+
+# Query tracks in the beets library
+beet ls '<query>'
+
+$ audio_fmt: printf 'flac\nopus\nm4a\nmp3\n'

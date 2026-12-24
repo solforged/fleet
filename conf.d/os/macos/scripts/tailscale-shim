@@ -1,0 +1,4 @@
+#!/bin/sh
+# Expose the Tailscale.app bundled CLI on PATH for interactive macOS workstations.
+set -eu
+exec /Applications/Tailscale.app/Contents/MacOS/Tailscale "$@"

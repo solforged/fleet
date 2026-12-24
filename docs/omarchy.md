@@ -8,6 +8,7 @@ This runbook documents how this repository layers onto **Omarchy 4.6+ ("Quattro"
 - **Omarchy Cinque (v5.0):** Not yet announced or released as of December 2026. Active upstream discussions focus on package sovereignty / reducing AUR exposure (`omacom/omarchy#13155`, Flatpak vs. AppImage/Snap/Homebrew, experimental `pacvamp`/`praeco`/`packslip` tooling) and native `mise dot` history/sync (`omacom/omarchy#13022`, `#12709`).
 - **Repository files for Omarchy & `amarna`:**
   - `conf.d/os/mise.omarchy.toml` — Omarchy `mise` settings (`self_update.auto = false`, unused lazy shim suppression), additive `pacman:`/`aur:` packages (with `personal` and `gaming` trait gating), Hyprland Lua symlinks (`conf.d/os/omarchy/hypr/`), lifecycle hooks (`symlink-each` from `conf.d/os/omarchy/hooks/`), `shell.json` (`track-local`), and `xdg-terminals.list`.
+  - `conf.d/media/mise.omarchy.toml` — single owner of Omarchy media CLI/viewer packages (`beets`, `python-pyacoustid`, `yt-dlp`, `ffmpeg`, `flac`, `chromaprint`, `mpv`, `mpv-mpris`, `imv`, `zathura`, `zathura-pdf-mupdf`), Linux `beets` config, Orrery Dark viewer configs, and INI-merged media MIME defaults (`~/.config/mimeapps.list`).
   - `conf.d/terminals/mise.omarchy.toml` — `dev.mise.tern-remote.service` (Plane 2 UDP 8376) plus its `KillMode=process` drop-in (`conf.d/terminals/tern/systemd/tern-remote-killmode.conf`).
   - `conf.d/hosts/mise.amarna.toml` + `conf.d/hosts/amarna/` — `amarna` hardware overrides: 4K@1.25x `monitors.lua`, Ghostty `host.conf`, WirePlumber Razer soft-mixer, `fnox` Codex NAS credentials (`0600`), udev rules (`70-keychron.rules`, `99-razer-leviathan-v2-x.rules`), and `i2c-dev` module load.
 
@@ -27,6 +28,8 @@ Never manage, symlink, or mirror Omarchy-owned paths in this repository.
 | `~/.config/omarchy/shell.json` | **Shared (GUI-mutated)** | Managed via `mode = "track-local"` in `conf.d/os/mise.omarchy.toml`. |
 | `~/.config/omarchy/hooks/{post-update.d,theme-set.d}/` | **Shared directory** | Managed via `mode = "symlink-each"` so fleet hooks coexist with local hooks. |
 | `~/.bashrc` | **Shared** | Preserve Omarchy's `/etc/skel/.bashrc` (`$OMARCHY_PATH/default/bash/rc`); `conf.d/shell/` appends a clean `# >>> mise:fleet` block afterward. |
+| `~/.config/mimeapps.list` | **Shared** | `conf.d/media/mise.omarchy.toml` INI-merges only PDF/image/video/audio keys (`merge = true`, `format = "ini"`), leaving Omarchy browser/editor defaults intact. |
+| `/etc/pam.d/*` | Omarchy (`pacman`) | **Hands off.** Never overwrite Omarchy PAM files automatically; opt into YubiKey `pam_u2f` manually (see Section 4). |
 | `/etc/udev/rules.d/{70-keychron,99-razer-leviathan-v2-x}.rules` | **Fleet repo (`amarna`)** | Clean `/etc` drop-ins via `[bootstrap.files]` in `conf.d/hosts/mise.amarna.toml`. |
 
 > **Warning on `omarchy reinstall configs`:** That command runs `cp -af /etc/skel/. ~/` and destroys symlinks in `~/.config/` and `~/.bashrc`. After any config reset, re-run `mise bootstrap` to restore fleet symlinks and the `~/.bashrc/fleet` block.
@@ -93,16 +96,33 @@ systemctl --user restart wireplumber
    sudo systemctl restart mnt-codex-data.automount
    ```
 
-### Services, Lingering, YubiKey, and Tailscale Firewall
-Enable lingering and core host daemons once:
+### Services, Lingering, Tailscale, and YubiKey `sudo`
+Enable lingering and core host daemons once (keep **Tailscale SSH OFF** to preserve the two-plane boundary):
 ```bash
 sudo loginctl enable-linger "$USER"
 sudo systemctl enable --now tailscaled pcscd.socket
-sudo tailscale set --operator="$USER"
+sudo tailscale set --ssh=false --operator="$USER"
 ```
-Scope inbound ports strictly to `tailscale0` (never public interfaces):
+Verify client routing features (loose reverse-path filtering if using Tailscale exit nodes) and scope inbound ports strictly to `tailscale0` (never public interfaces):
 - **UDP `8376`**: Tern remote (`dev.mise.tern-remote.service`, Plane 2 direct sessions from `neos` and controllers).
 - **TCP/UDP `1714-1764`**: KDE Connect phone pairing over Tailscale.
+
+#### Optional YubiKey `pam_u2f` for `sudo` / `polkit`
+This repository never overwrites Omarchy-owned `/etc/pam.d/` files automatically. To enable touch-to-authorize `sudo` with password fallback over SSH on `amarna`:
+1. Install `pam-u2f` (`sudo pacman -S pam-u2f`) and register both YubiKeys into a root-owned mapping file (`/etc/u2f-mappings`, `0644`):
+   ```bash
+   pamu2fcfg -o pam://fleet -i pam://fleet | sudo tee /etc/u2f-mappings
+   pamu2fcfg -n -o pam://fleet -i pam://fleet | sudo tee -a /etc/u2f-mappings
+   ```
+2. Add the `pam_u2f.so` line above the password include in `/etc/pam.d/sudo` (and `/etc/pam.d/polkit-1` if desired), keeping a root shell open while testing:
+   ```pam
+   auth  sufficient  pam_u2f.so  authfile=/etc/u2f-mappings origin=pam://fleet appid=pam://fleet cue
+   ```
+3. Optionally disable `sudo` credential caching via a clean `/etc/sudoers.d/90-fleet` drop-in (`visudo -f /etc/sudoers.d/90-fleet`):
+   ```sudoers
+   Defaults passwd_tries=3
+   Defaults timestamp_timeout=0
+   ```
 
 ## 5. Omarchy Cinque Cutover Checklist
 

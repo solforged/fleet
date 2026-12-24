@@ -1,0 +1,13 @@
+# macOS workstation media stack (`macos-desktop` trait: `hyperion`, `aster`).
+# Single owner of macOS media CLI formulae (`beets`, `yt-dlp`, `ffmpeg`, `flac`,
+# `chromaprint`) and macOS beets configuration (`/Volumes/Data/Media/Music`).
+
+[bootstrap.packages]
+"brew:beets" = { os = "macos" }
+"brew:yt-dlp" = { os = "macos" }
+"brew:ffmpeg" = { os = "macos" }
+"brew:flac" = { os = "macos" }
+"brew:chromaprint" = { os = "macos" }
+
+[dotfiles]
+"~/.config/beets/config.yaml" = { source = "beets/config-macos.yaml", mode = "symlink" }

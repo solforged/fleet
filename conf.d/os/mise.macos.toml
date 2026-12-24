@@ -29,3 +29,16 @@ tool_update.self_update_first = true
 # Scoped strictly to `mise.macos.toml` so Linux/Omarchy login shells are never touched.
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/bash"
+
+# Touch ID sudo preserving macOS updates and reattaching inside Tern/tmux sessions.
+# `pam_reattach.so` (optional) MUST precede `pam_tid.so` (sufficient).
+[bootstrap.files."/etc/pam.d/sudo_local"]
+os = "macos"
+owner = "root"
+group = "wheel"
+mode = "0644"
+content = """
+# Managed by mise bootstrap — Touch ID sudo (including Tern/tmux sessions).
+auth       optional       /opt/homebrew/lib/pam/pam_reattach.so
+auth       sufficient     pam_tid.so
+"""

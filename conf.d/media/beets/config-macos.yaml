@@ -1,0 +1,120 @@
+# Beets music library configuration for macOS workstations (beets 2.x).
+
+directory: /Volumes/Data/Media/Music
+# Keep SQLite state on local disk rather than an SMB mount.
+library: ~/.local/share/beets/library.db
+statefile: ~/.local/state/beets/state.pickle
+
+plugins:
+  - musicbrainz
+  - bucket
+  - chroma
+  - fetchart
+  - embedart
+  - lastgenre
+  - lyrics
+  - replaygain
+  - duplicates
+  - missing
+  - edit
+  - info
+  - fromfilename
+  - mbsync
+  - badfiles
+
+# --------------- Import ---------------
+
+import:
+  write: yes
+  copy: yes
+  move: no
+  autotag: yes
+  resume: ask
+  incremental: yes
+  quiet_fallback: skip
+  timid: no
+  languages: [en]
+  log: ~/.local/state/beets/import.log
+
+# --------------- Tagging & Paths ---------------
+
+threaded: yes
+per_disc_numbering: yes
+original_date: no
+artist_credit: no
+id3v23: no
+asciify_paths: yes
+art_filename: cover
+
+clutter:
+  - Thumbs.db
+  - Thumbs.DB
+  - .DS_Store
+
+# Library layout (all files at depth 5):
+#   Artists/<A-Z|_>/<albumartist>/<album>/<track> <title>
+#   Artists/<A-Z|_>/<artist>/Singles/<title>
+#   Soundtracks/Games/<A-Z|_>/<album>/<track> <title>
+#   Soundtracks/Scores/<A-Z|_>/<album>/<track> <title>
+#
+# Tag game soundtracks on import with `--set soundtrack=game` (or
+# `beet modify -a <query> soundtrack=game`); albumtypes:soundtrack defaults to
+# Soundtracks/Scores, and non-soundtrack scores can use `soundtrack=score`.
+paths:
+  singleton: Artists/%bucket{$artist,alpha}/$artist/Singles/$title
+  "soundtrack:game": Soundtracks/Games/%bucket{$album,alpha}/$album%aunique{}/$track $title
+  "soundtrack:score": Soundtracks/Scores/%bucket{$album,alpha}/$album%aunique{}/$track $title
+  "albumtypes:soundtrack": Soundtracks/Scores/%bucket{$album,alpha}/$album%aunique{}/$track $title
+  comp: Artists/%bucket{$albumartist,alpha}/$albumartist/$album%aunique{}/$track $title
+  default: Artists/%bucket{$albumartist,alpha}/$albumartist/$album%aunique{}/$track $title
+
+# --------------- Plugins ---------------
+
+bucket:
+  bucket_alpha: ["_"]
+  bucket_alpha_regex:
+    "_": "^[^A-Za-z]"
+
+chroma:
+  auto: yes
+
+fetchart:
+  auto: yes
+  cautious: no
+  high_resolution: yes
+  cover_names: cover front art album folder
+  sources:
+    - filesystem
+    - coverart
+    - itunes
+    - amazon
+    - albumart
+
+embedart:
+  auto: yes
+  remove_art_file: no
+
+lastgenre:
+  auto: yes
+  canonical: yes
+  count: 1
+  force: no
+  source: album
+  title_case: yes
+
+lyrics:
+  auto: yes
+  synced: yes
+  sources:
+    - lrclib
+    - genius
+
+replaygain:
+  auto: yes
+  backend: ffmpeg
+  overwrite: no
+  per_disc: no
+  r128: [Opus]
+
+badfiles:
+  check_on_import: no

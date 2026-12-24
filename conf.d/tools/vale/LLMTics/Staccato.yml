@@ -1,0 +1,81 @@
+# Runs of three or more very short sentences ("Not a detail. A design
+# decision. Ship it."), within a paragraph or across one-line
+# paragraphs. The punchy-fragment rhythm is the most common and least
+# discussed recent tell (explainx.ai, tropes.fyi, claudisms.ai).
+# Headings, list items, tables, quotes, and fenced code reset the run.
+extends: script
+message: "Staccato run of short sentences. Combine them into one sentence that carries the reasoning."
+level: warning
+scope: raw
+script: |
+  text := import("text")
+
+  maxWords := 4
+  minRun := 3
+  sentenceRe := `(?s)\S.*?[.!?]+["')\]*_]*(?:\s+|$)`
+  structuralRe := `^\s*(?:#|[-*+]\s|\d+[.)]\s|\||>|<|\[[^\]]+\]:|(?:-{3,}|\*{3,}|_{3,})\s*$)`
+
+  matches := []
+  run := []
+
+  flush := func(run, matches) {
+    if len(run) >= minRun {
+      matches = append(matches, {begin: run[0].begin, end: run[len(run) - 1].end})
+    }
+    return matches
+  }
+
+  // Scan one paragraph; returns [run, matches].
+  scan := func(start, end, run, matches) {
+    chunk := scope[start:end]
+    // Same-length placeholders keep byte offsets stable.
+    for abbr in ["e.g.", "i.e.", "etc.", "vs.", "cf."] {
+      chunk = text.replace(chunk, abbr, text.repeat("_", len(abbr)), -1)
+    }
+    found := text.re_find(sentenceRe, chunk, -1)
+    if is_undefined(found) { return [run, matches] }
+    for f in found {
+      s := f[0]
+      if len(text.fields(s.text)) <= maxWords {
+        run = append(run, {begin: start + s.begin, end: start + s.end})
+      } else {
+        matches = flush(run, matches)
+        run = []
+      }
+    }
+    return [run, matches]
+  }
+
+  inFence := false
+  paraStart := -1
+  offset := 0
+  for line in text.split(scope, "\n") {
+    lineEnd := offset + len(line)
+    trimmed := text.trim_space(line)
+    if text.has_prefix(trimmed, "```") || text.has_prefix(trimmed, "~~~") {
+      inFence = !inFence
+    }
+    prose := !inFence && trimmed != "" && !text.has_prefix(trimmed, "```") && !text.has_prefix(trimmed, "~~~") && !text.re_match(structuralRe, line)
+    if prose {
+      if paraStart < 0 { paraStart = offset }
+    } else {
+      if paraStart >= 0 {
+        r := scan(paraStart, offset, run, matches)
+        run = r[0]
+        matches = r[1]
+        paraStart = -1
+      }
+      // Blank lines keep the run alive; any other block resets it.
+      if trimmed != "" {
+        matches = flush(run, matches)
+        run = []
+      }
+    }
+    offset = lineEnd + 1
+  }
+  if paraStart >= 0 {
+    r := scan(paraStart, len(scope), run, matches)
+    run = r[0]
+    matches = r[1]
+  }
+  matches = flush(run, matches)
