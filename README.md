@@ -69,7 +69,8 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 .
 ├── miserc.toml           # auto_env, env_conf_d, flat host [env_sets] (host last)
 ├── config.toml           # Shared root config: lockfile, 24h cooldown, [task_config], [vars]
-├── mise.lock & locks/    # Multi-platform lockfile (macos-arm64, linux-x64)
+├── mise.lock             # Multi-platform lockfile (macos-arm64, linux-x64)
+├── .mise/locks/          # npm dependency graphs recorded by mise.lock
 ├── conf.d/               # 11 unnumbered, 1-level-deep folder fragments
 │   ├── agents/           # Shared ~/.agents/ + hooks + opt-in harnesses (omp, agy, claude-code, hermes)
 │   ├── editors/          # macOS Neovim (LazyVim + Orrery/Solforge); Omarchy uses omarchy-nvim

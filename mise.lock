@@ -550,7 +550,7 @@ url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"
 
 [[tools."npm:obsidian-headless"]]
 version = "0.0.14"
-aube = { path = "locks/npm-obsidian-headless/0.0.14", digest = "sha256:95009eae1db84f24ef0489882ef760e2d7df18f3f2f3d3938ac10e28760f660d" }
+aube = { path = ".mise/locks/npm-obsidian-headless/0.0.14", digest = "sha256:95009eae1db84f24ef0489882ef760e2d7df18f3f2f3d3938ac10e28760f660d" }
 backend = "npm:obsidian-headless"
 specifiers = ["latest"]
 

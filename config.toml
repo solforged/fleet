@@ -3,14 +3,15 @@
 # This file holds only fleet-wide defaults so OS modules (`conf.d/os/`) and
 # additive host files (`conf.d/hosts/`) never conflict.
 
-min_version = "2026.10.4"
+# Older mise rewrites the `.mise/locks/` paths in `mise.lock` back to `locks/`.
+min_version = "2026.12.16"
 
 [settings]
 # Required for `mise bootstrap` and `mise upgrade --bump --pr`.
 experimental = true
 
 # Hybrid lockfile + PR-bump policy:
-# - Commit a single multi-platform global `mise.lock` (plus `locks/` sidecars).
+# - Commit a single multi-platform global `mise.lock` (plus `.mise/locks/` sidecars).
 #   Declare `[tools]` only in `conf.d/<module>/mise.toml`: tools in a
 #   `mise.<env>.toml` lock into a separate `mise.<env>.lock`.
 # - Reconcile hosts deterministically via `mise install --locked`.
