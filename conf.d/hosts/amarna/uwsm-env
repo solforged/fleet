@@ -1,0 +1,9 @@
+# Session-wide desktop environment overrides for amarna (loaded by UWSM before Hyprland starts).
+# Symlinked to ~/.config/uwsm/env.d/20-amarna; changes take effect at next graphical login.
+# Keep syntax plain POSIX `export NAME=value` — a shell error here aborts graphical login.
+
+# Scale Steam's XWayland UI to match amarna's 1.25x Hyprland scale under xwayland.force_zero_scaling.
+export STEAM_FORCE_DESKTOPUI_SCALING=1.25
+
+# Target RTX PRO 6000 Blackwell compute capability (12.0) for GUI-launched dev tools & builds.
+export TORCH_CUDA_ARCH_LIST=12.0

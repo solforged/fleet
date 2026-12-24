@@ -3,17 +3,19 @@
 # 32" 4K panel @ 1.25x, Keychron Q6 Max (3434:*), Razer Leviathan V2 X (1532:054a).
 
 [env]
-# Target RTX PRO 6000 Blackwell compute capability (12.0) when building CUDA extensions.
+# Target RTX PRO 6000 Blackwell compute capability (12.0) when building CUDA extensions
+# in interactive/SSH shells (also exported session-wide via amarna/uwsm-env).
 TORCH_CUDA_ARCH_LIST = "12.0"
-# Scale Steam's XWayland UI to match 1.25x Hyprland scale under force_zero_scaling = true.
-STEAM_FORCE_DESKTOPUI_SCALING = "1.25"
 
 [dotfiles]
-# Seed amarna's 4K @ 1.25x monitor config using `copy` mode so Omarchy's graphical
-# Display panel (`omarchy-settings`) can still edit ~/.config/hypr/monitors.lua safely
-# without mutating the git checkout. Switch to `mode = "track-local"` if you prefer
-# purely GUI-managed displays with local revision history.
-"~/.config/hypr/monitors.lua" = { source = "amarna/monitors.lua", mode = "copy" }
+# Baseline 4K @ 1.25x monitor config. Symlinked because Omarchy's Display panel stores
+# per-monitor overrides in ~/.local/state/omarchy/monitors/settings (loaded after this
+# file by default.hypr.monitor-settings) and does not edit ~/.config/hypr/monitors.lua.
+"~/.config/hypr/monitors.lua" = { source = "amarna/monitors.lua", mode = "symlink" }
+
+# Session-wide desktop environment drop-in loaded by UWSM before Hyprland starts so
+# GUI-launched apps (such as Steam under XWayland scaling) inherit host env vars.
+"~/.config/uwsm/env.d/20-amarna" = { source = "amarna/uwsm-env", mode = "symlink" }
 
 # Host Ghostty override (font-size = 10, Hyprland epoll/GTK tuning).
 "~/.config/ghostty/host.conf" = { source = "amarna/ghostty.conf", mode = "symlink" }
@@ -46,6 +48,6 @@ group = "root"
 mode = "0644"
 
 # NVIDIA / CUDA notes (managed by Omarchy & Arch rather than forced by bootstrap):
-# - Driver stack: `nvidia-open` + `nvidia-utils` + `lib32-nvidia-utils` (for 32-bit gaming).
+# - Driver stack: `linux-omarchy-nvidia-open` + `nvidia-utils` + `lib32-nvidia-utils` (for 32-bit gaming).
 # - Local AI / CUDA: Omarchy 4.6 ships native local/tailnet AI agent support; install
 #   `pacman:cuda` or `pacman:python-huggingface-hub` as needed for local GGUF/CUDA builds.

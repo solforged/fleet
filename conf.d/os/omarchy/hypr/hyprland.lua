@@ -10,3 +10,7 @@ require("hypr.input")
 require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
+
+-- Dynamic toggles, disabled input devices, persisted workspace layouts, and
+-- Display panel monitor settings (matches /usr/share/omarchy/config/hypr/hyprland.lua).
+require("default.hypr.toggles")

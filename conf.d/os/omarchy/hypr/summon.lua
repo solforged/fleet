@@ -3,11 +3,11 @@
 local APPS = {
   { name = "tern", key = "t", label = "Tern", classes = { "so.stencil.tern" }, exec = { "tern" } },
   { name = "ghostty", key = "T", label = "Ghostty", classes = { "com.mitchellh.ghostty", "ghostty" }, exec = { "ghostty", "xdg-terminal-exec" } },
-  { name = "browser", key = "b", label = "Brave", classes = { "brave-browser", "chromium", "google-chrome" }, exec = { "brave", "google-chrome-stable" } },
+  { name = "browser", key = "b", label = "Brave", classes = { "brave-browser", "chromium", "google-chrome" }, exec = { "brave", "google-chrome-stable", "omarchy-launch-browser" } },
   { name = "obsidian", key = "n", label = "Obsidian", classes = { "md.obsidian.Obsidian", "obsidian" }, exec = { "obsidian" } },
-  { name = "signal", key = "c", label = "Signal", classes = { "signal" }, exec = { "signal-desktop" } },
-  { name = "onepassword", key = "o", label = "1Password", classes = { "com.onepassword.OnePassword", "1password" }, exec = { "1password" }, bring = true },
-  { name = "files", key = "f", label = "Files", classes = { "org.gnome.Nautilus" }, exec = { "nautilus --new-window" }, bring = true },
+  { name = "signal", key = "c", label = "Signal", classes = { "signal" }, exec = { "signal-desktop", "omarchy-launch-signal" } },
+  { name = "onepassword", key = "o", label = "1Password", classes = { "com.onepassword.OnePassword", "1password" }, exec = { "omarchy-launch-1password", "1password" }, bring = true },
+  { name = "files", key = "f", label = "Files", classes = { "folio" }, exec = { "omarchy-launch-files", "folio" }, bring = true },
   { name = "steam", key = "s", label = "Steam", classes = { "steam" }, exec = { "steam" } },
 }
 
@@ -124,11 +124,20 @@ local function best_window(app, wins)
   return best
 end
 
+local function is_omarchy_launcher(bin)
+  return bin ~= nil and (bin:match("^omarchy%-launch%-") ~= nil or bin:match("/omarchy%-launch%-") ~= nil)
+end
+
 local function launch(app)
-  local prefix = cmd_present("uwsm") and "uwsm app -- " or ""
+  local prefix = cmd_present("uwsm-app") and "uwsm-app -- " or ""
   for _, cmd in ipairs(app.exec) do
-    if cmd_present(string.match(cmd, "^%S+")) then
-      hl.exec_cmd(prefix .. cmd)
+    local bin = string.match(cmd, "^%S+")
+    if cmd_present(bin) then
+      if is_omarchy_launcher(bin) then
+        hl.exec_cmd(cmd)
+      else
+        hl.exec_cmd(prefix .. cmd)
+      end
       return
     end
   end
@@ -215,9 +224,7 @@ for _, leader in ipairs(LEADERS) do
   })
 end
 
-hl.window_rule({
-  name = "fleet-summon-reference",
-  match = { title = "^Summon shortcuts$" },
+o.window({ title = "^Summon shortcuts$" }, {
   float = true,
   center = true,
 })
