@@ -25,9 +25,8 @@ usage = "latest"
 "aqua:cli/cli" = "latest"
 "aqua:dandavison/delta" = "latest"
 
-# --- Shell navigation, search, prompt, and history ---
+# --- Shell navigation, search, and history ---
 "aqua:atuinsh/atuin" = "latest"
-"aqua:starship/starship" = "latest"
 "aqua:eza-community/eza" = "latest"
 "aqua:sharkdp/fd" = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"

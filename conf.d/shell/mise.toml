@@ -1,13 +1,17 @@
-# Cross-OS unified Bash 5 shell, Starship prompt, history, pager, cheatsheets,
-# and media CLI configuration. Relative `source` paths resolve from `conf.d/shell/`.
+# Cross-OS unified Bash 5 shell, custom prompt, Fish-style abbr, history,
+# pager, and cheatsheet configuration. Relative `source` paths resolve from
+# `conf.d/shell/`.
 
 [dotfiles]
 # --- Bash 5 (layered cleanly over Omarchy's /etc/skel/.bashrc via marker blocks) ---
 "~/.config/bash/env.bash" = { source = "bash/env.bash", mode = "symlink" }
 "~/.config/bash/profile.bash" = { source = "bash/profile.bash", mode = "symlink" }
 "~/.config/bash/rc.bash" = { source = "bash/rc.bash", mode = "symlink" }
+"~/.config/bash/prompt.bash" = { source = "bash/prompt.bash", mode = "symlink" }
 "~/.config/bash/aliases.bash" = { source = "bash/aliases.bash", mode = "symlink" }
 "~/.config/bash/lookup.bash" = { source = "bash/lookup.bash", mode = "symlink" }
+"~/.config/bash/abbr.bash" = { source = "bash/abbr.bash", mode = "symlink" }
+"~/.config/bash/abbreviations.bash" = { source = "bash/abbreviations.bash", mode = "symlink" }
 "~/.config/bash/1password-plugins.bash" = { source = "bash/1password-plugins.bash", mode = "symlink" }
 "~/.config/bash/inputrc" = { source = "bash/inputrc", mode = "symlink" }
 
@@ -20,9 +24,6 @@
 # Fleet interactive Bash configuration (layers cleanly after Omarchy defaults).
 [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/rc.bash" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/rc.bash"
 ''' }
-
-# --- Starship prompt (shared across macOS and Omarchy) ---
-"~/.config/starship.toml" = { source = "starship/starship.toml", mode = "symlink" }
 
 # --- Core CLI utilities ---
 "~/.config/atuin/config.toml" = { source = "atuin/config.toml", mode = "symlink" }

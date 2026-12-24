@@ -1,8 +1,9 @@
 # shellcheck shell=bash
 # Interactive Bash 5 configuration layered via `~/.bashrc/fleet`.
 # On Omarchy, `/etc/skel/.bashrc` sources `$OMARCHY_PATH/default/bash/rc` first,
-# so tools Omarchy initializes (`mise`, `starship`, `zoxide`, `fzf`,
-# `bash-completion`) are guarded behind `[[ ! -d /usr/share/omarchy ]]`.
+# so tools Omarchy initializes (`mise`, `zoxide`, `fzf`, `bash-completion`) are
+# guarded behind `[[ ! -d /usr/share/omarchy ]]`; `prompt.bash` detaches
+# Omarchy's Starship hooks cleanly so both OSes share one fast Bash 5 prompt.
 
 [[ $- == *i* ]] || return 0
 
@@ -53,9 +54,8 @@ if [[ ! -d /usr/share/omarchy ]]; then
 fi
 
 # 2. Cross-OS tools not initialized by Omarchy + shared bash-preexec loader.
-# Load bash-preexec BEFORE `starship init bash` so Starship registers cleanly
-# into preexec_functions/precmd_functions instead of installing a raw DEBUG trap
-# that bash-preexec would overwrite.
+# Load bash-preexec BEFORE `prompt.bash` and `atuin` so both register cleanly
+# into `preexec_functions` / `precmd_functions`.
 if command -v direnv >/dev/null 2>&1; then
   export DIRENV_LOG_FORMAT=""
   eval "$(direnv hook bash)"
@@ -65,44 +65,50 @@ if command -v navi >/dev/null 2>&1; then
   eval "$(navi widget bash)"
 fi
 
-if command -v atuin >/dev/null 2>&1 || command -v starship >/dev/null 2>&1; then
-  for _fleet_preexec in \
-    /usr/share/bash-preexec/bash-preexec.sh \
-    /opt/homebrew/etc/profile.d/bash-preexec.sh; do
-    if [[ -r "$_fleet_preexec" ]]; then
-      # shellcheck source=/dev/null
-      source "$_fleet_preexec"
-      break
-    fi
-  done
-  unset _fleet_preexec
-fi
-
-# 3. Non-Omarchy prompt (Starship attaches to bash-preexec loaded above).
-if [[ ! -d /usr/share/omarchy ]]; then
-  if command -v starship >/dev/null 2>&1; then
-    eval "$(starship init bash)"
-  else
-    PS1='\[\e[36m\]\w\[\e[0m\] \[\e[32m\]❯\[\e[0m\] '
+for _fleet_preexec in \
+  /usr/share/bash-preexec/bash-preexec.sh \
+  /opt/homebrew/etc/profile.d/bash-preexec.sh; do
+  if [[ -r "$_fleet_preexec" ]]; then
+    # shellcheck source=/dev/null
+    source "$_fleet_preexec"
+    break
   fi
+done
+unset _fleet_preexec
+
+# 3. Fleet Bash 5 prompt (zero-subprocess outside repos, bounded Git/JJ status).
+# Detaches any Omarchy Starship hooks cleanly without touching mise/zoxide/direnv.
+if [[ -r "$_fleet_bash_cfg/prompt.bash" ]]; then
+  # shellcheck source=/dev/null
+  source "$_fleet_bash_cfg/prompt.bash"
+else
+  PS1='\[\e[36m\]\w\[\e[0m\] \[\e[32m\]❯\[\e[0m\] '
 fi
 
-# 4. Atuin history search on Ctrl-R (runs last; leaves fzf on Ctrl-T and Alt-C).
+# 4. Atuin history search on Ctrl-R (runs after prompt; leaves fzf on Ctrl-T/Alt-C).
 if command -v atuin >/dev/null 2>&1; then
   eval "$(atuin init bash --disable-up-arrow)"
 fi
 
-for _fleet_mod in aliases.bash lookup.bash 1password-plugins.bash local.bash; do
+# 5. Layer fleet readline settings BEFORE lookup/abbr so `inputrc` never clobbers
+# custom `bind -x` widgets or abbreviation trigger bindings.
+if [[ -r "$_fleet_bash_cfg/inputrc" ]]; then
+  bind -f "$_fleet_bash_cfg/inputrc"
+fi
+
+# 6. Interactive wrappers, lookup widget, Fish-style abbr, 1Password, local overrides.
+for _fleet_mod in \
+  aliases.bash \
+  lookup.bash \
+  abbr.bash \
+  abbreviations.bash \
+  1password-plugins.bash \
+  local.bash; do
   if [[ -r "$_fleet_bash_cfg/$_fleet_mod" ]]; then
     # shellcheck source=/dev/null
     source "$_fleet_bash_cfg/$_fleet_mod"
   fi
 done
 unset _fleet_mod
-
-# Layer fleet readline tweaks on top of Omarchy's default inputrc (or system defaults).
-if [[ -r "$_fleet_bash_cfg/inputrc" ]]; then
-  bind -f "$_fleet_bash_cfg/inputrc"
-fi
 
 unset _fleet_bash_cfg _fleet_bash_state
