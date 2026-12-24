@@ -40,6 +40,7 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 ### Post-Bootstrap Enrollment
 
 1. **Enroll host-local `fnox` encryption and the 1Password `Agents` token (`env = false`):**
+
    ```sh
    # macOS (Secure Enclave):
    age-plugin-se keygen -o ~/.config/fnox/age-se.txt --access-control=any-biometry-or-passcode
@@ -50,17 +51,23 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
    age-keygen -o ~/.config/fnox/age.txt && chmod 600 ~/.config/fnox/age.txt
    fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age --env false -g
    ```
+
 2. **Install Git hooks and verify host health:**
+
    ```sh
    cd ~/.config/mise && hk install && mise run -g fleet:doctor
    ```
+
 3. **Host-specific one-timers (where enabled):**
    - **Interactive macOS:** grant Accessibility access to `/opt/homebrew/bin/skhd`, and install Ioskeley Mono Term out of band if desired.
+
    - **Hermes CLI (`hyperion`):** `Hermes Agent.app` installs via `brew-cask:hermes-desktop`; install the upstream CLI out of band (avoid `hermes gateway install`) and load the managed LaunchAgent:
+
      ```sh
      curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive --no-gateway-service
      launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/ai.hermes.gateway.plist
      ```
+
    - **Local models (`hyperion`, `amarna`, `aster`):** run `models pull` to populate cached Parakeet/Glimmer weights (see [Omarchy Runbook](conf.d/os/omarchy/README.md) for `amarna` CUDA `llama-server`/`hf`).
 
 ## Repository Layout
@@ -101,7 +108,7 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 | --- | --- | --- |
 | `agents` | `conf.d/agents/mise.agents.toml` | Shared `~/.agents/{AGENTS.md,skills/}`, portable `fleet-*` hooks, reusable `fnox` MCP config |
 | `omp` | `conf.d/agents/mise.omp.toml` | `~/.omp/agent/` configs/extensions/commands, `/insights` skill + nightly `03:35` extractor |
-| `agy` | `conf.d/agents/mise.agy.toml` | `~/.gemini/` AGENTS/skills, `0600` settings/hooks/MCP merges |
+| `agy` | `conf.d/agents/mise.agy.toml` | `~/.gemini/config/{AGENTS.md,skills/}`, `0600` settings/hooks/MCP merges |
 | `claude-code` | `conf.d/agents/mise.claude-code.toml` | Passive CLI, `~/.claude/` CLAUDE.md + shared skills, `fleet-mcp` plugin, Tera OS-aware `settings.json` |
 | `hermes` | `conf.d/agents/mise.hermes.toml` | `hyperion` only: `brew-cask:hermes-desktop`, `/etc/hermes/config.yaml`, `~/.hermes/config.yaml`, gateway plist |
 | `local-models` | `conf.d/local-models/` | Requires `omp`: Parakeet dictation + `models` CLI; Metal Glimmer (`hyperion`); CUDA Glimmer + GGUF (`amarna`) |
@@ -114,7 +121,7 @@ The agent CLIs (`ovnfs`, `ob`, `omp`, `agy`) are declared in `conf.d/agents/mise
 
 | Command | Purpose |
 | --- | --- |
-| `mise run -g fleet:plan` | Read-only `mise bootstrap plan` + `mise outdated --global` drift report |
+| `mise run -g fleet:plan` | Read-only `mise bootstrap plan`, Linux `systemd-units status`, and `mise outdated --global` drift report |
 | `mise run -g fleet:sync` | Pull repo, run platform OS updater (`omarchy update` or `brew`), reconcile bootstrap, re-assert `mise install --locked` |
 | `mise bootstrap --update` | Fast-forward `~/.config/mise` and reconcile directly via `mise` |
 | `mise run -g fleet:lock` | Regenerate multi-platform `mise.lock` (`macos-arm64`, `linux-x64`) |
