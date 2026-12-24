@@ -1,4 +1,7 @@
-# macOS workstation Tern settings (`macos-desktop` trait: `hyperion`, `aster`).
+# macOS workstation Tern app and settings (`macos-desktop` trait: `hyperion`, `aster`).
+
+[bootstrap.packages]
+"brew-cask:stencil-tern" = { os = "macos" }
 
 [dotfiles]
 "~/Library/Application Support/Tern/settings.json/defaults" = { source = "tern/defaults.json", merge = "missing", format = "json" }

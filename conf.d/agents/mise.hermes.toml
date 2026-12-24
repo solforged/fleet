@@ -1,12 +1,18 @@
 # Opt-in Hermes Agent harness (`hermes` trait env, `hyperion` only).
-# Install out of band via upstream `install.sh` (`~/.local/bin/hermes`) and the
-# official macOS `.dmg` (`Hermes.app`); avoid Homebrew CLI installs, bare
-# `uv tool install`, and `hermes gateway install` (this manifest owns the
-# LaunchAgent plist below).
+# Desktop (`/Applications/Hermes Agent.app`) installs via `brew-cask:hermes-desktop`
+# below. Install the CLI (`~/.local/bin/hermes`) out of band with:
+#   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --non-interactive --no-gateway-service
+# Avoid PyPI `hermes-agent` (stale at 0.19.0), Homebrew formula `hermes-agent`
+# (stale at 0.22.4), bare `uv tool install`, and `hermes gateway install`:
+# upstream v1.1.0+ expects `$HERMES_HOME/hermes-agent` + `hermes pm`, and this
+# manifest owns `~/Library/LaunchAgents/ai.hermes.gateway.plist`.
 #
 # Keeps `~/.hermes` (do not override `HERMES_HOME` in Bash) so macOS GUI
-# launches of `Hermes.app` via Spotlight/Dock stay aligned with CLI/gateway.
+# launches of `Hermes Agent.app` via Spotlight/Dock stay aligned with CLI/gateway.
 # Relative `source` paths resolve from `conf.d/agents/`.
+
+[bootstrap.packages]
+"brew-cask:hermes-desktop" = { os = "macos" }
 
 # System-level managed scope enforced on POSIX (lock down network listeners,
 # unattended approvals, secret redaction, and default vault enablement).

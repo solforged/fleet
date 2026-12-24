@@ -1,10 +1,17 @@
 # Opt-in Antigravity CLI (`agy`) harness (`agy` trait env).
-# The `agy` binary is installed out of band via Google's official CLI installer.
+# Installed cross-platform via `aqua:` and locked in `mise.agy.lock`; disable
+# the built-in background updater so `mise` owns versions and respects the 24h
+# release-age cooldown.
 # Relative `source` paths resolve from `conf.d/agents/`.
+
+[tools]
+"aqua:google-antigravity/antigravity-cli" = "latest"
 
 [env]
 # Compact at 500K tokens, capped by each model's context window.
 AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
+# Let mise (and `fleet:upgrade --bump --pr`) govern `agy` updates.
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
 [dotfiles]
 # Shared global instructions
