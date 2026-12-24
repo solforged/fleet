@@ -21,6 +21,10 @@ tool_update.self_update_first = true
 "brew:ykman" = { os = "macos" }
 "brew:pam-reattach" = { os = "macos" }
 "brew-cask:1password-cli" = { os = "macos" }
+# Native ARM64 bottles for CLIs whose aqua releases are Linux-only.
+"brew:eza" = { os = "macos" }
+"brew:btop" = { os = "macos" }
+"brew:navi" = { os = "macos" }
 
 # Headless Tailscale CLI/daemon (`sigil`); interactive workstations use `tailscale-app`.
 "brew:tailscale" = { os = "macos", env = "headless" }

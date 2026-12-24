@@ -4,7 +4,7 @@
 
 [bootstrap.packages]
 # --- Workstation formulae (media CLI packages live in conf.d/media/) ---
-"brew:koekeishiya/formulae/skhd" = { os = "macos" }
+"brew:asmvik/formulae/skhd" = { os = "macos" }
 
 # --- Workstation GUI casks & fonts ---
 "brew-cask:1password" = { os = "macos" }

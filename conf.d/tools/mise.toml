@@ -27,7 +27,9 @@ usage = "latest"
 
 # --- Shell navigation, search, and history ---
 "aqua:atuinsh/atuin" = "latest"
-"aqua:eza-community/eza" = "latest"
+# macOS uses native Homebrew bottles in `conf.d/os/mise.macos.toml` for eza,
+# btop, and navi because upstream GitHub releases ship Linux binaries only.
+"aqua:eza-community/eza" = { version = "latest", os = ["linux"] }
 "aqua:sharkdp/fd" = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
 "aqua:sharkdp/bat" = "latest"
@@ -35,9 +37,9 @@ usage = "latest"
 "aqua:ajeetdsouza/zoxide" = "latest"
 
 # --- Monitoring, paging, and offline docs ---
-"aqua:aristocratos/btop" = "latest"
+"aqua:aristocratos/btop" = { version = "latest", os = ["linux"] }
 "github:walles/moor" = "latest"
-"aqua:denisidoro/navi" = "latest"
+"aqua:denisidoro/navi" = { version = "latest", os = ["linux"] }
 "aqua:tealdeer-rs/tealdeer" = "latest"
 
 # --- Data, formatting, and linting (also powers hk.pkl) ---
