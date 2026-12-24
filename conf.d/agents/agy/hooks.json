@@ -1,0 +1,11 @@
+{
+  "diff-budget": {
+    "Stop": [
+      {
+        "command": "~/.local/bin/fleet-diff-budget-stop --harness agy",
+        "timeout": 5,
+        "type": "command"
+      }
+    ]
+  }
+}

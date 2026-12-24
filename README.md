@@ -8,10 +8,10 @@ See [Omarchy Runbook](docs/omarchy.md) for Omarchy 4.6+ ownership boundaries, ha
 
 | Host | OS / Arch | Role | Opt-in Trait Set (`miserc.toml`) | Notable Traits |
 | --- | --- | --- | --- | --- |
-| `hyperion` | macOS (`macos-arm64`) | Primary workstation (controller) | `controller`, `workstation`, `macos-desktop`, `tailnet-sshd`, `personal`, `agents`, `omp`, `gaming`, `hyperion` | Standalone `mise` (`self_update.auto = "1d"`), CapsLock→F13 + `skhd`, host casks (`calibre`, `iina`, `tinycast`) |
-| `amarna` | Arch / Omarchy (`linux-x64`) | Bare-metal desktop (controller) | `controller`, `workstation`, `tailnet-sshd`, `personal`, `agents`, `omp`, `gaming`, `omarchy`, `amarna` | `pacman`/`omarchy update` owns `mise`, Hyprland Lua, 4K@1.25x, NVIDIA CUDA 12.0, `tern-remote` |
-| `aster` | macOS (`macos-arm64`) | Secondary laptop (leaf) | `workstation`, `macos-desktop`, `personal`, `agents`, `omp`, `aster` | Leaf isolation: no `tailnet-sshd`, no fleet SSH aliases (`GitHub` key only) |
-| `sigil` | macOS (`macos-arm64`) | Headless Mac Studio (leaf) | `headless`, `tailnet-sshd`, `personal`, `agents`, `omp`, `auto-pull`, `sigil` | 1Password CLI only, headless `pmset`, 30-min boot-safe signed pull |
+| `hyperion` | macOS (`macos-arm64`) | Primary workstation (controller) | `controller`, `workstation`, `macos-desktop`, `tailnet-sshd`, `personal`, `agents`, `omp`, `agy`, `gaming`, `hyperion` | Standalone `mise` (`self_update.auto = "1d"`), CapsLock→F13 + `skhd`, host casks (`calibre`, `iina`, `tinycast`) |
+| `amarna` | Arch / Omarchy (`linux-x64`) | Bare-metal desktop (controller) | `controller`, `workstation`, `tailnet-sshd`, `personal`, `agents`, `omp`, `agy`, `gaming`, `omarchy`, `amarna` | `pacman`/`omarchy update` owns `mise`, Hyprland Lua, 4K@1.25x, NVIDIA CUDA 12.0, `tern-remote` |
+| `aster` | macOS (`macos-arm64`) | Secondary laptop (leaf) | `workstation`, `macos-desktop`, `personal`, `agents`, `omp`, `agy`, `aster` | Leaf isolation: no `tailnet-sshd`, no fleet SSH aliases (`GitHub` key only) |
+| `sigil` | macOS (`macos-arm64`) | Headless Mac Studio (leaf) | `headless`, `tailnet-sshd`, `personal`, `agents`, `omp`, `agy`, `auto-pull`, `sigil` | 1Password CLI only, headless `pmset`, 30-min boot-safe signed pull |
 
 ## Repository Layout
 
@@ -22,7 +22,7 @@ See [Omarchy Runbook](docs/omarchy.md) for Omarchy 4.6+ ownership boundaries, ha
 ├── config.toml                 # Single root config: lockfile, 24h cooldown, [secrets.fnox], [vars]
 ├── mise.lock                   # Multi-platform global lockfile (macos-arm64, linux-x64)
 ├── conf.d/                     # 10 unnumbered, 1-level-deep folder fragments
-│   ├── agents/                 # Shared agent base (~/.agents/, fleet-* hooks, ovnfs) + opt-in harness slices (`omp` + `/insights`)
+│   ├── agents/                 # Shared agent base (~/.agents/, fleet-* hooks, ovnfs) + opt-in harness slices (`omp` + `/insights`, `agy`)
 │   ├── editors/                # Neovim (nvim/init.lua, colorschemes)
 │   ├── hosts/                  # Purely additive host deltas (mise.{hyperion,amarna,aster,sigil}.toml + amarna/)
 │   ├── media/                  # beets, yt-dlp, and Linux viewers (mpv, imv, zathura, mimeapps.list)
@@ -60,6 +60,7 @@ Opt-in traits (`macos-desktop`, `tailnet-sshd`, `controller`, `headless`, `auto-
 - **Two-plane SSH & signed pushes:** Tailscale SSH stays disabled everywhere (`conf.d/os/` ships the macOS `~/.local/bin/tailscale` app shim on workstations and a `tailscaled` LaunchDaemon on `sigil`). Plane 1 (Tailnet OpenSSH TCP 22) serves `hyperion`, `amarna`, and `sigil` via `Fleet SSH` + YubiKey FIDO2 break-glass keys (forwarding disabled); `aster` has no inbound `tailnet-sshd` and no outbound fleet aliases. Plane 2 (Tern remote UDP 8376) serves `neos` and controllers without granting TCP 22 OpenSSH access. Local commits stay unsigned; `hk.pkl` and `git/pre-push` scan with `gitleaks` and require trusted `G` signatures before pushing `main`, and `sigil` verifies signatures fail-closed before pulling.
 - **Shared agent base & opt-in harnesses (`conf.d/agents/`):** `mise.agents.toml` installs `ovnfs`, deploys global rules and reusable skills to `~/.agents/{AGENTS.md,skills/}`, and exposes portable Node/Bash hooks in `~/.local/bin/fleet-{vale-post-edit,diff-budget-stop,statusline,ovnfs-worktree-create,ovnfs-worktree-remove}` plus the reusable `fnox` MCP snippet (`conf.d/agents/shared/mcp-fnox.json`). Individual harnesses are opt-in traits under `conf.d/agents/`:
   - **`omp` (`mise.omp.toml`):** Installs `github:can1357/oh-my-pi`, deploys `~/.omp/agent/` (`AGENTS.md`, `merge = "missing"` `config.yml` defaults/presets, `0600` `mcp.json` fnox merge, skills, themes, commands, rules, extensions), and wires `fleet-insights` + nightly `03:35` `insights-extract` (`launchd` on macOS, `systemd` timer on Linux). To deactivate `omp` cleanly on a host, remove `"omp"` from `miserc.toml` (or override in `miserc.local.toml`), run `mise dot unapply ~/.omp/agent ~/.local/bin/fleet-insights ~/.local/bin/fleet-insights-extract`, run `mise prune`, and unload `dev.mise.insights-extract` (`launchctl bootout` on macOS, or `systemctl --user disable --now dev.mise.insights-extract-timer.timer` on Linux).
+  - **`agy` (`mise.agy.toml`):** Exports `AGY_CLI_AUTO_COMPACT_OVERRIDE="500K"`, symlinks `~/.gemini/AGENTS.md` and `~/.gemini/antigravity-cli/skills/*`, and merges `0600` JSON configs into `~/.gemini/antigravity-cli/settings.json` (`defaults` + `fleet`), `~/.gemini/config/hooks.json` (`fleet-diff-budget-stop`), and `~/.gemini/config/mcp_config.json` (`fnox`). The `agy` binary is installed out of band. To deactivate cleanly, remove `"agy"` from `miserc.toml` and run `mise dot unapply ~/.gemini/AGENTS.md ~/.gemini/antigravity-cli/skills`.
 - **OS polish & XDG writing tools:** macOS provisions `/etc/pam.d/sudo_local` (`root:wheel`, `0644`) with `pam_reattach.so` before `pam_tid.so` so Touch ID `sudo` works inside Tern/tmux and survives OS updates. Prose linting (`vale` + `LLMTics` in `conf.d/tools/`) deploys strictly under XDG (`~/.config/vale/.vale.ini` and `~/.local/share/vale/styles/LLMTics`, with zero `~/.vale.ini` in `$HOME` and no global `VALE_CONFIG_PATH`), so project-local `.vale.ini` files always override cleanly.
 
 ## Fresh-Machine Bootstrap

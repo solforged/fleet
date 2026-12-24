@@ -1,0 +1,24 @@
+# Opt-in Antigravity CLI (`agy`) harness (`agy` trait env).
+# The `agy` binary is installed out of band via Google's official CLI installer.
+# Relative `source` paths resolve from `conf.d/agents/`.
+
+[env]
+# Compact at 500K tokens, capped by each model's context window.
+AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
+
+[dotfiles]
+# Shared global instructions
+"~/.gemini/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+
+# Mutable CLI settings: seed defaults only when missing, enforce fleet overrides
+"~/.gemini/antigravity-cli/settings.json/defaults" = { source = "agy/defaults.json", merge = "missing", format = "json", permissions = "0600" }
+"~/.gemini/antigravity-cli/settings.json/fleet" = { source = "agy/settings.json", merge = true, format = "json", permissions = "0600" }
+
+# Lifecycle hooks (strict camelCase protojson, 0600)
+"~/.gemini/config/hooks.json/fleet" = { source = "agy/hooks.json", merge = true, format = "json", permissions = "0600" }
+
+# Scoped fnox MCP server wiring (0600, preserves user-added MCP servers)
+"~/.gemini/config/mcp_config.json/fnox" = { source = "shared/mcp-fnox.json", merge = true, format = "json", permissions = "0600" }
+
+# Shared portable skills (coexists cleanly with built-in/local skills; zero omp coupling)
+"~/.gemini/antigravity-cli/skills" = { source = "skills", mode = "symlink-each" }

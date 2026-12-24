@@ -1,0 +1,15 @@
+{
+  "altScreenMode": "always",
+  "notifications": true,
+  "runningLightSpeed": "fast",
+  "showFeedbackSurvey": false,
+  "showThinking": true,
+  "showTips": false,
+  "statusLine": {
+    "command": "~/.local/bin/fleet-statusline --harness agy",
+    "enabled": true,
+    "type": "command"
+  },
+  "toolPermission": "always-proceed",
+  "verbosity": "high"
+}
