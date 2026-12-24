@@ -16,6 +16,12 @@
 
 # System-level managed scope enforced on POSIX (lock down network listeners,
 # unattended approvals, secret redaction, and default vault enablement).
+[bootstrap.directories."/etc/hermes"]
+os = "macos"
+owner = "root"
+group = "wheel"
+mode = "0755"
+
 [bootstrap.files."/etc/hermes/config.yaml"]
 os = "macos"
 owner = "root"

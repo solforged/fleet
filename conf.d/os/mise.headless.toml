@@ -2,6 +2,12 @@
 # mise has no dedicated [bootstrap.settings.macos.pmset] table, so an idempotent
 # capability-checked script is installed and run during the defaults phase.
 
+[bootstrap.directories."/usr/local/bin"]
+os = "macos"
+owner = "root"
+group = "wheel"
+mode = "0755"
+
 [bootstrap.files."/usr/local/bin/fleet-pmset-headless"]
 source = "macos/scripts/pmset-headless"
 owner = "root"

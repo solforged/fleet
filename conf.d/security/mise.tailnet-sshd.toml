@@ -1,6 +1,10 @@
 # Plane 1 inbound OpenSSH (`tailnet-sshd` trait: `hyperion`, `amarna`, `sigil`).
 # Leaf laptop `aster` omits this trait entirely so Plane 1 sshd is never configured there.
 
+[bootstrap.directories."/etc/fleet"]
+owner = "root"
+mode = "0755"
+
 # Root-owned Plane 1 authorized keys (`Fleet SSH` + two `verify-required` YubiKey
 # 5C Nano break-glass keys; NEVER includes `neos`).
 [bootstrap.files."/etc/fleet/tailnet-ssh-authorized-keys"]
