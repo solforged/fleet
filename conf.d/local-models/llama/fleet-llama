@@ -16,35 +16,35 @@ for candidate in "$snapshots"/*/"$LLAMA_FILE"; do
 done
 
 case ${1:-} in
-  ready)
-    command -v llama-server >/dev/null 2>&1 && [[ -n $model ]]
-    ;;
-  serve)
-    shift
-    if ! command -v llama-server >/dev/null 2>&1; then
-      echo "fleet-llama: llama-server not found on PATH." >&2
-      echo "Install CUDA-enabled llama.cpp (e.g. llama.cpp-cuda on Arch) first." >&2
-      exit 1
+ready)
+  command -v llama-server >/dev/null 2>&1 && [[ -n $model ]]
+  ;;
+serve)
+  shift
+  if ! command -v llama-server >/dev/null 2>&1; then
+    echo "fleet-llama: llama-server not found on PATH." >&2
+    echo "Install CUDA-enabled llama.cpp (e.g. llama.cpp-cuda on Arch) first." >&2
+    exit 1
+  fi
+  if [[ -z $model ]]; then
+    echo "Muse Glimmer 1.5 Uncensored GGUF is not downloaded." >&2
+    if ! command -v hf >/dev/null 2>&1; then
+      echo "Install the Hugging Face CLI first: uv tool install huggingface-hub" >&2
     fi
-    if [[ -z $model ]]; then
-      echo "Muse Glimmer 1.5 Uncensored GGUF is not downloaded." >&2
-      if ! command -v hf >/dev/null 2>&1; then
-        echo "Install the Hugging Face CLI first: uv tool install huggingface-hub" >&2
-      fi
-      echo "Run: hf download AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF $LLAMA_FILE" >&2
-      exit 1
-    fi
-    exec llama-server \
-      --model "$model" \
-      --alias glimmer_1_5_uncensored \
-      --gpu-layers 99 \
-      --flash-attn on \
-      --parallel 1 \
-      --jinja \
-      "$@"
-    ;;
-  *)
-    echo 'Usage: fleet-llama ready | serve [llama-server options...]' >&2
-    exit 2
-    ;;
+    echo "Run: hf download AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF $LLAMA_FILE" >&2
+    exit 1
+  fi
+  exec llama-server \
+    --model "$model" \
+    --alias glimmer_1_5_uncensored \
+    --gpu-layers 99 \
+    --flash-attn on \
+    --parallel 1 \
+    --jinja \
+    "$@"
+  ;;
+*)
+  echo 'Usage: fleet-llama ready | serve [llama-server options...]' >&2
+  exit 2
+  ;;
 esac

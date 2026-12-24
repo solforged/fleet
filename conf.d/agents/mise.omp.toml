@@ -26,7 +26,9 @@
 "~/.omp/agent/themes" = { source = "omp/themes", mode = "symlink-each" }
 "~/.omp/agent/commands" = { source = "omp/commands", mode = "symlink-each" }
 "~/.omp/agent/rules" = { source = "omp/rules", mode = "symlink-each" }
-"~/.omp/agent/extensions" = { source = "omp/extensions", mode = "symlink-each", exclude = ["*.test.*"] }
+"~/.omp/agent/extensions" = { source = "omp/extensions", mode = "symlink-each", exclude = [
+  "*.test.*",
+] }
 
 # `/insights` CLI and nightly extractor wrappers
 "~/.local/bin/fleet-insights" = { source = "omp/insights/fleet-insights", mode = "symlink" }

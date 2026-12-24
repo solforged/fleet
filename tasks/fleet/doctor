@@ -96,10 +96,10 @@ else:
 PY
       )"
       case "$op_token_env" in
-        ok) printf 'OP_SERVICE_ACCOUNT_TOKEN env = false: ok\n' ;;
-        missing) warn "OP_SERVICE_ACCOUNT_TOKEN not enrolled yet in ${fnox_cfg}." ;;
-        exposed) err "OP_SERVICE_ACCOUNT_TOKEN in ${fnox_cfg} MUST set env = false." ;;
-        *) warn "Could not verify OP_SERVICE_ACCOUNT_TOKEN env flag in ${fnox_cfg}." ;;
+      ok) printf 'OP_SERVICE_ACCOUNT_TOKEN env = false: ok\n' ;;
+      missing) warn "OP_SERVICE_ACCOUNT_TOKEN not enrolled yet in ${fnox_cfg}." ;;
+      exposed) err "OP_SERVICE_ACCOUNT_TOKEN in ${fnox_cfg} MUST set env = false." ;;
+      *) warn "Could not verify OP_SERVICE_ACCOUNT_TOKEN env flag in ${fnox_cfg}." ;;
       esac
     fi
   else
@@ -124,9 +124,9 @@ else
 fi
 
 if [[ -f "${HOME}/.bashrc" ]] && grep -q 'rc\.bash' "${HOME}/.bashrc" 2>/dev/null; then
-  printf '~/.bashrc fleet block: present (ok)\n'
+  printf '%s/.bashrc fleet block: present (ok)\n' "$HOME"
 else
-  warn "~/.bashrc does not source ~/.config/bash/rc.bash yet (run mise bootstrap)."
+  warn "${HOME}/.bashrc does not source ${HOME}/.config/bash/rc.bash yet (run mise bootstrap)."
 fi
 
 if [[ -d /usr/share/omarchy ]]; then
@@ -137,7 +137,7 @@ if [[ -d /usr/share/omarchy ]]; then
   else
     printf 'Omarchy login shell: %s (ok)\n' "$login_shell"
   fi
-  if [[ -d "${HOME}/.local/share/mise" ]] && find "${HOME}/.local/share/mise" -uid 0 -print -quit 2>/dev/null | grep -q .; then
+  if [[ -d "${HOME}/.local/share/mise" && -n "$(find "${HOME}/.local/share/mise" -uid 0 -print -quit 2>/dev/null)" ]]; then
     err "Root-owned files found in ~/.local/share/mise (never run sudo omarchy update)."
   fi
   if command -v mise >/dev/null 2>&1; then

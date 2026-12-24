@@ -18,7 +18,7 @@ for kv in \
   "autorestart:1"; do
   key="${kv%%:*}"
   val="${kv#*:}"
-  if printf '%s\n' "$pmset_caps" | /usr/bin/grep -Eq "^[[:space:]]*${key}$"; then
+  if /usr/bin/grep -Eq "^[[:space:]]*${key}$" <<<"$pmset_caps"; then
     /usr/bin/pmset -a "$key" "$val"
   fi
 done

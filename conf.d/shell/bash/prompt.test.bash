@@ -54,7 +54,7 @@ export GIT_CONFIG_GLOBAL=/dev/null
 export FLEET_PROMPT_TIMEOUT_MS=2000
 unset DIRENV_DIR MISE_ENV VIRTUAL_ENV VIRTUAL_ENV_PROMPT container SSH_CONNECTION SSH_TTY
 
-# shellcheck source=prompt.bash
+# shellcheck source=/dev/null
 source "$prompt_file"
 
 run_precmd() {
@@ -75,11 +75,13 @@ cd "$HOME/src"
 
 # Prove zero external commands are executed outside repos by emptying PATH.
 saved_path=$PATH
+# shellcheck disable=SC2123
 PATH=""
 run_precmd 0
 PATH=$saved_path
 assert_eq "non-repo root empty" "${_fp[8]-}" ""
 assert_eq "non-repo branch empty" "${_fp[1]-}" ""
+# shellcheck disable=SC2088
 assert_eq "non-repo short path" "${_fp[20]-}" "~/src"
 assert_eq "exit 0 clears _fp[6]" "${_fp[6]-}" ""
 
@@ -177,6 +179,7 @@ git commit -q -m "init"
 git push -q -u origin main
 
 run_precmd 0
+# shellcheck disable=SC2088
 assert_eq "git root prefix" "${_fp[7]-}" "~/src/"
 assert_eq "git root name" "${_fp[8]-}" "demo"
 assert_eq "git root suffix" "${_fp[9]-}" ""
@@ -276,6 +279,7 @@ assert_eq "git rebasing branch" "${_fp[1]-}" "feature-x"
 rm -rf "$grepo/.git/rebase-merge"
 
 # Untrusted branch name must stay literal (zero command substitution under promptvars)
+# shellcheck disable=SC2016
 git checkout -q -b '$(touch${IFS}'"$tmp"'/pwned)'
 run_precmd 0
 shopt -s promptvars
@@ -328,6 +332,7 @@ exit 1
 EOF
   chmod +x "$fakebin/jj"
   cached_prefix=${_fp[1]}
+  # shellcheck disable=SC2154
   cached_op=$_fleet_prompt_jj_op
   PATH="$fakebin:$saved_path"
   hash -r
@@ -384,6 +389,7 @@ EOF
 fi
 
 # --- 6. Stale request ID rejection ---
+# shellcheck disable=SC2154
 cur_req=$_fleet_prompt_req
 us=$'\x1f'
 if _fleet_prompt_apply_summary "$((cur_req - 1))${us}=9${us}+9${us}!9${us}?9${us}⇡9${us}${us}${us}${us}${us}." ""; then

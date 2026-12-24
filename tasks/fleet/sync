@@ -72,7 +72,7 @@ if [[ -f "${repo_root}/mise.lock" ]]; then
     mise install --locked --include-task-tools
   fi
 else
-  printf 'Note: mise.lock not present yet; run `mise run -g fleet:lock` to generate multi-platform locks.\n'
+  printf 'Note: mise.lock not present yet; run "mise run -g fleet:lock" to generate multi-platform locks.\n'
 fi
 
 # 5. Optionally refresh encrypted offline fnox cache.

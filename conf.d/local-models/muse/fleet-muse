@@ -29,15 +29,15 @@ muse_supported=0
 muse_cuda=0
 muse_system=""
 case "${os_name}:${arch_name}" in
-  Darwin:arm64)
-    muse_supported=1
-    muse_system="aarch64-darwin"
-    ;;
-  Linux:x86_64)
-    muse_supported=1
-    muse_cuda=1
-    muse_system="x86_64-linux"
-    ;;
+Darwin:arm64)
+  muse_supported=1
+  muse_system="aarch64-darwin"
+  ;;
+Linux:x86_64)
+  muse_supported=1
+  muse_cuda=1
+  muse_system="x86_64-linux"
+  ;;
 esac
 
 if [[ $muse_supported != 1 ]]; then
@@ -85,42 +85,42 @@ if [[ $muse_cuda == 0 ]]; then
 fi
 
 case ${1:-} in
-  ready)
-    installed "$site"
-    exit
-    ;;
-  setup)
-    if ! installed "$site"; then
-      if [[ -z $uv_bin ]]; then
-        echo "$MUSE_NAME: uv not found on PATH. Install uv first." >&2
-        exit 1
-      fi
-      # A private --target keeps the pinned wheel isolated from any separate
-      # `uv tool install` environment.
-      mkdir -p "$XDG_DATA_HOME/fleet-models"
-      stage="$(mktemp -d "$site.XXXXXXXX")"
-      trap 'rm -rf "${stage:-}"' EXIT
-      "$uv_bin" pip install --no-config --no-python-downloads --no-build \
-        --python "$python" --target "$stage" "muse-inference==$MUSE_VERSION"
-      rm -rf "$site"
-      mv "$stage" "$site"
-      trap - EXIT
+ready)
+  installed "$site"
+  exit
+  ;;
+setup)
+  if ! installed "$site"; then
+    if [[ -z $uv_bin ]]; then
+      echo "$MUSE_NAME: uv not found on PATH. Install uv first." >&2
+      exit 1
     fi
-    export PYTHONPATH="$site" HF_HUB_OFFLINE=1
-    exec "$python" -sP "$check_py"
-    ;;
-  serve)
+    # A private --target keeps the pinned wheel isolated from any separate
+    # `uv tool install` environment.
+    mkdir -p "$XDG_DATA_HOME/fleet-models"
+    stage="$(mktemp -d "$site.XXXXXXXX")"
+    trap 'rm -rf "${stage:-}"' EXIT
+    "$uv_bin" pip install --no-config --no-python-downloads --no-build \
+      --python "$python" --target "$stage" "muse-inference==$MUSE_VERSION"
+    rm -rf "$site"
+    mv "$stage" "$site"
+    trap - EXIT
+  fi
+  export PYTHONPATH="$site" HF_HUB_OFFLINE=1
+  exec "$python" -sP "$check_py"
+  ;;
+serve)
+  export HF_HUB_OFFLINE=1
+  ;;
+pull)
+  if [[ " $* " == *' --remove '* || " $* " == *' --list '* ]]; then
     export HF_HUB_OFFLINE=1
-    ;;
-  pull)
-    if [[ " $* " == *' --remove '* || " $* " == *' --list '* ]]; then
-      export HF_HUB_OFFLINE=1
-    fi
-    ;;
-  *)
-    echo "Usage: $MUSE_NAME {ready|setup|pull|serve} [args...]" >&2
-    exit 2
-    ;;
+  fi
+  ;;
+*)
+  echo "Usage: $MUSE_NAME {ready|setup|pull|serve} [args...]" >&2
+  exit 2
+  ;;
 esac
 
 if ! installed "$site"; then

@@ -100,7 +100,7 @@ _fleet_prompt_trunc() {
   local s=$1
   local -i max=$2
   if ((${#s} > max && max > 1)); then
-    REPLY="${s:0:max - 1}…"
+    REPLY="${s:0:max-1}…"
   else
     REPLY=$s
   fi
@@ -115,13 +115,13 @@ _fleet_prompt_normpath() {
   local seg
   for seg in "${parts[@]}"; do
     case $seg in
-      "" | .) ;;
-      ..)
-        ((${#stack[@]} > 0)) && unset 'stack[-1]'
-        ;;
-      *)
-        stack+=("$seg")
-        ;;
+    "" | .) ;;
+    ..)
+      ((${#stack[@]} > 0)) && unset 'stack[-1]'
+      ;;
+    *)
+      stack+=("$seg")
+      ;;
     esac
   done
   if ((${#stack[@]} == 0)); then
@@ -177,8 +177,8 @@ _fleet_prompt_git_state() {
     state=BISECTING
   elif [[ -f $g/REVERT_HEAD ]]; then
     state=REVERTING
-  elif [[ -f $g/sequencer/todo ]] && IFS= read -r REPLY <"$g/sequencer/todo" 2>/dev/null \
-    && [[ $REPLY =~ ^(p|pick|revert)[[:space:]] ]]; then
+  elif [[ -f $g/sequencer/todo ]] && IFS= read -r REPLY <"$g/sequencer/todo" 2>/dev/null &&
+    [[ $REPLY =~ ^(p|pick|revert)[[:space:]] ]]; then
     if [[ $REPLY == revert* ]]; then
       state=REVERTING
     else
@@ -243,6 +243,7 @@ _fleet_prompt_short_path() {
     if [[ $p == "$home" ]]; then
       p='~'
     elif [[ $p == "$home"/* ]]; then
+      # shellcheck disable=SC2088
       p="~/${p#"$home"/}"
     fi
   fi
@@ -272,6 +273,7 @@ _fleet_prompt_set_dir() {
     [[ -n $parent ]] || parent=/
     if [[ -n $home && $home != / ]]; then
       [[ $parent == "$home" ]] && parent='~'
+      # shellcheck disable=SC2088
       [[ $parent == "$home"/* ]] && parent="~/${parent#"$home"/}"
     fi
     if [[ $parent == / ]]; then
@@ -378,19 +380,19 @@ _fleet_prompt_vcs_worker() {
   if ((gfd > 0)); then
     while IFS= read -r -u "$gfd" line; do
       case $line in
-        '# branch.ab '*)
-          ab_raw=${line#'# branch.ab '}
-          ahead=${ab_raw%% *}
-          ahead=${ahead#+}
-          behind=${ab_raw##* }
-          behind=${behind#-}
-          ;;
-        [12]' '*)
-          [[ ${line:2:1} != . ]] && ((staged += 1))
-          [[ ${line:3:1} != . ]] && ((dirty += 1))
-          ;;
-        'u '*) ((conflict += 1)) ;;
-        '? '*) ((untracked += 1)) ;;
+      '# branch.ab '*)
+        ab_raw=${line#'# branch.ab '}
+        ahead=${ab_raw%% *}
+        ahead=${ahead#+}
+        behind=${ab_raw##* }
+        behind=${behind#-}
+        ;;
+      [12]' '*)
+        [[ ${line:2:1} != . ]] && ((staged += 1))
+        [[ ${line:3:1} != . ]] && ((dirty += 1))
+        ;;
+      'u '*) ((conflict += 1)) ;;
+      '? '*) ((untracked += 1)) ;;
       esac
     done
     { exec {gfd}<&-; } 2>/dev/null
@@ -566,7 +568,7 @@ _fleet_prompt_vcs() {
     _fleet_prompt_run_vcs jj-git "" "$repo_root"
   elif ((can_git)); then
     _fleet_prompt_run_vcs jj+git "$op_id" "$repo_root"
-  elif ((!jj_hit)); then
+  elif ((! jj_hit)); then
     _fleet_prompt_run_vcs jj "$op_id" "$repo_root"
   else
     _fleet_prompt_last_root=$repo_root
@@ -780,7 +782,7 @@ _fleet_prompt_precmd() {
     _fleet_prompt_sanitize "env:${MISE_ENV}"
     _fp[18]=$REPLY
   elif [[ -n ${DIRENV_DIR-} ]]; then
-    _fp[18]=env
+    _fp[18]="env"
   elif [[ -n ${MISE_ENV-} ]]; then
     _fleet_prompt_sanitize "mise:${MISE_ENV}"
     _fp[18]=$REPLY
@@ -807,8 +809,8 @@ _fleet_prompt_detach_starship() {
     kept=()
     for item in "${precmd_functions[@]}"; do
       case $item in
-        starship_precmd | starship_precmd_user_func) ;;
-        *) kept+=("$item") ;;
+      starship_precmd | starship_precmd_user_func) ;;
+      *) kept+=("$item") ;;
       esac
     done
     precmd_functions=("${kept[@]}")
@@ -818,8 +820,8 @@ _fleet_prompt_detach_starship() {
     kept=()
     for item in "${preexec_functions[@]}"; do
       case $item in
-        starship_preexec) ;;
-        *) kept+=("$item") ;;
+      starship_preexec) ;;
+      *) kept+=("$item") ;;
       esac
     done
     preexec_functions=("${kept[@]}")
@@ -892,6 +894,7 @@ _fleet_prompt_register() {
       done
       ((found)) || PROMPT_COMMAND+=(_fleet_prompt_precmd)
     elif [[ ";${PROMPT_COMMAND-};" != *"_fleet_prompt_precmd"* ]]; then
+      # shellcheck disable=SC2178,SC2128
       PROMPT_COMMAND="${PROMPT_COMMAND:+${PROMPT_COMMAND}; }_fleet_prompt_precmd"
     fi
 
