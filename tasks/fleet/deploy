@@ -8,13 +8,8 @@
 
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$repo_root"
-
-default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
-if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
-  export MISE_CONFIG_DIR="$repo_root"
-fi
+# shellcheck source=tasks/lib/repo.bash
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/repo.bash"
 
 host="${usage_host:-}"
 tag="${usage_tag:-}"
