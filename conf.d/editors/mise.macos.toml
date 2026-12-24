@@ -1,0 +1,8 @@
+# macOS Neovim: the LazyVim starter with Orrery and Solforge colorschemes.
+# Omarchy keeps the LazyVim config that `omarchy-nvim` seeds into
+# ~/.config/nvim, so nothing here applies to it.
+
+[dotfiles]
+# symlink-each leaves LazyVim's generated lazyvim.json local; lazy.nvim writes
+# plugin updates through the lazy-lock.json link into this repository.
+"~/.config/nvim" = { source = "nvim", mode = "symlink-each" }

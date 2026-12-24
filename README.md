@@ -72,7 +72,7 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 ├── mise.lock & locks/    # Multi-platform lockfile (macos-arm64, linux-x64)
 ├── conf.d/               # 11 unnumbered, 1-level-deep folder fragments
 │   ├── agents/           # Shared ~/.agents/ + hooks + opt-in harnesses (omp, agy, claude-code, hermes)
-│   ├── editors/          # Neovim (init.lua, colorschemes)
+│   ├── editors/          # macOS Neovim (LazyVim + Orrery/Solforge); Omarchy uses omarchy-nvim
 │   ├── hosts/            # Additive host deltas (hyperion, amarna, aster, sigil)
 │   ├── local-models/     # Parakeet dictation, Muse Glimmer, amarna llama.cpp GGUF
 │   ├── media/            # Cross-OS templated beets, yt-dlp, Linux viewers (mpv, imv, zathura)

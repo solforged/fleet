@@ -345,12 +345,6 @@ version = "0.13.0"
 backend = "aqua:neovim/neovim"
 specifiers = ["latest"]
 
-[tools."aqua:neovim/neovim"."platforms.linux-x64"]
-checksum = "sha256:c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0"
-checksum_source = "mise-versions"
-url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz"
-url_api = "https://api.github.com/repos/neovim/neovim/releases/assets/856500097"
-
 [tools."aqua:neovim/neovim"."platforms.macos-arm64"]
 checksum = "sha256:e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47"
 checksum_source = "mise-versions"
@@ -450,6 +444,17 @@ checksum = "sha256:5c0a088880d83faf098e2716abbc373a5607addf76a7e1b7ebbe206bde4eb
 checksum_source = "mise-versions"
 url = "https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer-macos-aarch64"
 url_api = "https://api.github.com/repos/tealdeer-rs/tealdeer/releases/assets/673323038"
+
+[[tools."aqua:tree-sitter/tree-sitter"]]
+version = "0.27.3"
+backend = "aqua:tree-sitter/tree-sitter"
+specifiers = ["latest"]
+
+[tools."aqua:tree-sitter/tree-sitter"."platforms.macos-arm64"]
+checksum = "sha256:81bf1414c73c7256cf30bf4c82a9f962b1aee49fa610ff540c5459d02fffba28"
+url = "https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-macos-arm64.gz"
+url_api = "https://api.github.com/repos/tree-sitter/tree-sitter/releases/assets/877102372"
+provenance = "github-attestations"
 
 [[tools."aqua:vale-cli/vale"]]
 version = "3.33.1"

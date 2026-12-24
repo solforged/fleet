@@ -28,6 +28,7 @@ Never manage, symlink, or mirror Omarchy-owned paths in this repository.
 | `~/.config/hypr/monitors.lua` | **Shared (seed + GUI)** | Deployed via `mode = "copy"` from `conf.d/hosts/amarna/monitors.lua` so `omarchy-settings` Display UI can edit in place. |
 | `~/.config/omarchy/shell.json` | **Shared (GUI-mutated)** | Managed via `mode = "track-local"` in `conf.d/os/mise.omarchy.toml`. |
 | `~/.config/omarchy/hooks/{post-update.d,theme-set.d}/` | **Shared directory** | Managed via `mode = "symlink-each"` so fleet hooks coexist with local hooks. |
+| `~/.config/nvim/` | **Omarchy seed, then user** | **Hands off.** Keep the `omarchy-nvim` LazyVim config; `conf.d/editors/` is macOS only. |
 | `~/.bashrc` | **Shared** | Preserve Omarchy's `/etc/skel/.bashrc` (`$OMARCHY_PATH/default/bash/rc`); `conf.d/shell/` appends a clean `# >>> mise:fleet` block afterward. |
 | `~/.config/mimeapps.list` | **Shared** | `conf.d/media/mise.omarchy.toml` INI-merges only PDF/image/video/audio keys (`merge = true`, `format = "ini"`), leaving Omarchy browser/editor defaults intact. |
 | `/etc/pam.d/*` | Omarchy (`pacman`) | **Hands off.** Never overwrite Omarchy PAM files automatically; opt into YubiKey `pam_u2f` manually (see Section 4). |

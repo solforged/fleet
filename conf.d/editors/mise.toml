@@ -1,5 +1,0 @@
-# Minimal portable Neovim configuration with Orrery and Solforge colorschemes.
-
-[dotfiles]
-"~/.config/nvim/init.lua" = { source = "nvim/init.lua", mode = "symlink" }
-"~/.config/nvim/colors" = { source = "nvim/colors", mode = "symlink-each" }

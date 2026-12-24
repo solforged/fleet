@@ -53,7 +53,10 @@ usage = "latest"
 "aqua:mvdan/sh" = "latest"
 
 # --- Editor ---
-"aqua:neovim/neovim" = "latest"
+# macOS only: Omarchy ships Neovim and the tree-sitter CLI via pacman for `omarchy-nvim`.
+"aqua:neovim/neovim" = { version = "latest", os = ["macos"] }
+# LazyVim's nvim-treesitter compiles parsers with it.
+"aqua:tree-sitter/tree-sitter" = { version = "latest", os = ["macos"] }
 
 # --- Scratch runtimes (one-off `uv run --with` and JS/TS CLIs) ---
 "aqua:astral-sh/uv" = "latest"
