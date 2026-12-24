@@ -8,7 +8,7 @@
 # --- jdx ecosystem (signed packslip release manifests where published) ---
 "packslip:github.com/jdx/fnox" = { version = "latest", libc = "musl" }
 "packslip:github.com/jdx/hk" = "latest"
-"packslip:github.com/jdx/packslip" = "latest"
+packslip = "latest"
 usage = "latest"
 
 # --- Encryption, hardware keys, and secret scanning ---

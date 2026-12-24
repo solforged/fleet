@@ -19,7 +19,7 @@ See [Omarchy Runbook](docs/omarchy.md) for Omarchy 4.6+ ownership boundaries, ha
 .
 ├── miserc.toml                 # auto_env, env_conf_d, flat host [env_sets] (host last)
 ├── miserc.local.toml.example   # Copy to gitignored miserc.local.toml per host
-├── config.toml                 # Single root config: lockfile, 24h cooldown, [secrets.fnox], [vars]
+├── config.toml                 # Single root config: lockfile, 24h cooldown, [task_config], [vars]
 ├── mise.lock                   # Multi-platform global lockfile (macos-arm64, linux-x64)
 ├── conf.d/                     # 11 unnumbered, 1-level-deep folder fragments
 │   ├── agents/                 # Shared agent base (~/.agents/, fleet-* hooks, ovnfs) + opt-in harness slices (`omp` + `/insights`, `agy`, `claude-code`, `hermes`)

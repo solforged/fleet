@@ -6,7 +6,7 @@
 min_version = "2026.10.4"
 
 [settings]
-# Required for `mise bootstrap`, `[secrets.fnox]`, and `mise upgrade --bump --pr`.
+# Required for `mise bootstrap` and `mise upgrade --bump --pr`.
 experimental = true
 
 # Hybrid lockfile + PR-bump policy:
@@ -26,8 +26,8 @@ minimum_release_age = "24h"
 # Discover `tasks/fleet/*` inside `$MISE_CONFIG_DIR` (`~/.config/mise`).
 includes = ["tasks"]
 
-# Scoped per-task secret injection via fnox (auto-redacted from task output).
-[secrets.fnox]
+# Secret injection (`[secrets.fnox]`) is scoped strictly to project-local
+# `mise.toml` files; global hosts use `fnox exec`, `fnox mcp`, and `fnox.toml`.
 
 [vars]
 fleet_repo = "solforged/dotfiles"
