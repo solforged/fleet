@@ -2,7 +2,7 @@
 miserc.local.toml
 config.local.toml
 config.*.local.toml
-conf.d/*.local.toml
+conf.d/**/*.local.toml
 
 # Machine-local fnox overrides and `fnox sync` offline caches
 fnox.local.toml
