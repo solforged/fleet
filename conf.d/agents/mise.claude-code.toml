@@ -1,0 +1,29 @@
+# Opt-in Claude Code harness (`claude-code` trait env).
+# Passive by default: invoke on demand via `npx @anthropic-ai/claude-code`, or
+# uncomment `"npm:@anthropic-ai/claude-code" = "latest"` under `[tools]` if a
+# globally installed binary is desired.
+#
+# Keeps `~/.claude/` (no `CLAUDE_CONFIG_DIR`) so GUI/IDE extensions and
+# `/insights` stay aligned, and wires the `fnox` MCP server via the personal
+# plugin directory `~/.claude/skills/fleet-mcp` without touching `~/.claude.json`.
+# Relative `source` paths resolve from `conf.d/agents/`.
+
+# [tools]
+# "npm:@anthropic-ai/claude-code" = "latest"
+
+[dotfiles]
+# Shared global instructions
+"~/.claude/CLAUDE.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+
+# Shared portable skills (explicitly excluding `insights` to keep harnesses decoupled)
+"~/.claude/skills/commit" = { source = "skills/commit", mode = "symlink" }
+"~/.claude/skills/land" = { source = "skills/land", mode = "symlink" }
+"~/.claude/skills/pr" = { source = "skills/pr", mode = "symlink" }
+"~/.claude/skills/reviewing-change-complexity" = { source = "skills/reviewing-change-complexity", mode = "symlink" }
+"~/.claude/skills/socratic-tutor" = { source = "skills/socratic-tutor", mode = "symlink" }
+
+# Scoped fnox MCP server plugin (avoids touching mutable `~/.claude.json`)
+"~/.claude/skills/fleet-mcp" = { source = "claude-code/fleet-mcp", mode = "symlink" }
+
+# OS-aware fleet settings merged into `~/.claude/settings.json` (0600, preserves user keys)
+"~/.claude/settings.json/fleet" = { source = "claude-code/settings.json.tmpl", template = "tera", merge = true, format = "json", permissions = "0600" }

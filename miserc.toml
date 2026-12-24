@@ -11,7 +11,7 @@ env_conf_d = true
 # Flat host-to-trait bundles. Host name is last so `conf.d/hosts/mise.<host>.toml`
 # (and any optional root `config.<host>.toml` override) evaluates after all traits.
 [env_sets]
-hyperion = ["controller", "workstation", "macos-desktop", "tailnet-sshd", "personal", "agents", "omp", "agy", "gaming", "hyperion"]
-amarna = ["controller", "workstation", "tailnet-sshd", "personal", "agents", "omp", "agy", "gaming", "omarchy", "amarna"]
-aster = ["workstation", "macos-desktop", "personal", "agents", "omp", "agy", "aster"]
-sigil = ["headless", "tailnet-sshd", "personal", "agents", "omp", "agy", "auto-pull", "sigil"]
+hyperion = ["controller", "workstation", "macos-desktop", "tailnet-sshd", "personal", "agents", "omp", "agy", "claude-code", "gaming", "hyperion"]
+amarna = ["controller", "workstation", "tailnet-sshd", "personal", "agents", "omp", "agy", "claude-code", "gaming", "omarchy", "amarna"]
+aster = ["workstation", "macos-desktop", "personal", "agents", "omp", "agy", "claude-code", "aster"]
+sigil = ["headless", "tailnet-sshd", "personal", "agents", "omp", "agy", "claude-code", "auto-pull", "sigil"]

@@ -1,0 +1,127 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "autoMemoryEnabled": false,
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "~/.local/bin/fleet-vale-post-edit",
+            "timeout": 20,
+            "type": "command"
+          }
+        ],
+        "matcher": "Write|Edit|MultiEdit"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "~/.local/bin/fleet-diff-budget-stop --harness claude",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "command": "~/.local/bin/fleet-ovnfs-worktree-create",
+            "timeout": 60,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "command": "~/.local/bin/fleet-ovnfs-worktree-remove",
+            "timeout": 60,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "deny": [
+      "Read(~/.config/git/github-readonly-token)",
+      "Read(~/.ssh/id_*)",
+      "Read(~/.config/age/**)",
+      "Read(~/.config/fnox/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.config/git/guard/**)"{% if os() == "macos" %},
+      "Read(~/.obsidian-headless/**)",
+      "Read(~/Library/Application Support/BraveSoftware/**)",
+      "Read(~/Library/Application Support/Chromium/**)",
+      "Read(~/Library/Application Support/Google/Chrome/**)",
+      "Read(~/Library/Application Support/Signal/**)",
+      "Read(~/Library/Group Containers/2BUA8C4S2C.com.1password/**)"{% elif os() == "linux" %},
+      "Read(~/.config/1Password/**)",
+      "Read(~/.config/BraveSoftware/**)",
+      "Read(~/.config/Signal/**)",
+      "Read(~/.config/chromium/**)",
+      "Read(~/.config/google-chrome/**)",
+      "Read(~/.config/obsidian-headless/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.local/share/gnupg/**)",
+      "Read(~/.local/share/keyrings/**)"{% endif %}
+    ]
+  },
+  "sandbox": {
+    "autoAllowBashIfSandboxed": true,
+    "enabled": true,
+    "excludedCommands": [
+      "ovnfs *"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "~/checkouts",
+        "~/.local/state/ovnfs/git",
+        "~/.local/state/ovnfs/bases"
+      ],
+      "denyRead": [
+        "~/.config/git/github-readonly-token",
+        "~/.ssh/id_*",
+        "~/.config/age",
+        "~/.config/fnox",
+        "~/.config/gh",
+        "~/.config/git/guard"{% if os() == "macos" %},
+        "~/.obsidian-headless",
+        "~/Library/Application Support/BraveSoftware",
+        "~/Library/Application Support/Chromium",
+        "~/Library/Application Support/Google/Chrome",
+        "~/Library/Application Support/Signal",
+        "~/Library/Group Containers/2BUA8C4S2C.com.1password"{% elif os() == "linux" %},
+        "~/.config/1Password",
+        "~/.config/BraveSoftware",
+        "~/.config/Signal",
+        "~/.config/chromium",
+        "~/.config/google-chrome",
+        "~/.config/obsidian-headless",
+        "~/.gnupg",
+        "~/.local/share/gnupg",
+        "~/.local/share/keyrings"{% endif %}
+      ]
+    }
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "statusLine": {
+    "command": "~/.local/bin/fleet-statusline --harness claude",
+    "refreshInterval": 10,
+    "type": "command"
+  },
+  "theme": "auto",
+  "worktree": {
+    "baseRef": "fresh"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "fnox": {
+      "command": "fnox",
+      "args": [
+        "mcp"
+      ],
+      "type": "stdio"
+    }
+  }
+}
