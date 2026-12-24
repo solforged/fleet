@@ -3,34 +3,7 @@ import "hk:/Builtins.pkl"
 
 // Parallel pre-commit and pre-push checks for the fleet repository.
 // Install locally after cloning with: `hk install`
-
-local signed_push_check = """
-set -euo pipefail
-configured="$(git config --bool --get fleet.requireSignedPush 2>/dev/null || true)"
-if [[ "$configured" == "false" ]]; then
-  exit 0
-fi
-upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
-if [[ -n "$upstream" ]]; then
-  commits="$(git rev-list "${upstream}..HEAD")"
-else
-  commits="$(git rev-list HEAD -n 1 2>/dev/null || true)"
-fi
-[[ -z "$commits" ]] && exit 0
-unsigned=""
-while IFS= read -r sha; do
-  [[ -z "$sha" ]] && continue
-  sig="$(git log -1 --format='%G?' "$sha")"
-  if [[ "$sig" != "G" ]]; then
-    unsigned+="$(git log -1 --format='  %h %s (sig=%G?)' "$sha")"$'\n'
-  fi
-done <<<"$commits"
-if [[ -n "$unsigned" ]]; then
-  printf 'error: refusing to push unsigned or untrusted commits:\n%s' "$unsigned" >&2
-  printf 'Run "git sign && git push" (or bypass intentionally with --no-verify).\n' >&2
-  exit 1
-fi
-"""
+// Commit signatures are checked by `conf.d/vcs/git/pre-push`, not here.
 
 // Builtins.shellcheck and Builtins.shfmt use hk's `match_any` (glob + shebang
 // detection), so `conf.d/shell/bash/*.bash` and extensionless scripts in
@@ -56,8 +29,8 @@ hooks {
       ["gitleaks"] = (Builtins.gitleaks) {
         check = "gitleaks git --no-banner --redact --log-level=warn"
       }
-      ["signed-push"] {
-        check = signed_push_check
+      ["tests"] {
+        check = "tasks/fleet/test"
       }
     }
   }

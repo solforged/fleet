@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Run the repository's JavaScript and Bash tests"
+
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+
+failed=0
+node --test "conf.d/**/*.test.mjs" || failed=1
+
+while IFS= read -r -d '' test_file; do
+  printf '\n=== %s ===\n' "$test_file"
+  bash "$test_file" || failed=1
+done < <(find conf.d -name '*.test.bash' -print0)
+
+exit "$failed"
