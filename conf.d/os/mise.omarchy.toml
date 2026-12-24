@@ -3,7 +3,7 @@
 #
 # Ownership invariants (see conf.d/os/omarchy/README.md):
 # - Never duplicate Omarchy core packages (omarchy, omarchy-settings, hyprland,
-#   quickshell, foot, pipewire, wireplumber, mise, grim, slurp, wl-clipboard).
+#   quickshell, foot, btop, pipewire, wireplumber, mise, grim, slurp, wl-clipboard).
 # - Never manage /usr/share/omarchy, /etc/skel, /etc/mise, ~/.local/share/omarchy,
 #   or ~/.local/state/omarchy (active theme fragments and migration markers).
 # - Never run raw `pacman -Syu` / `yay -Syu`; OS upgrades belong to `omarchy update`
@@ -15,15 +15,13 @@
 [settings]
 # pacman / `omarchy update` is the sole owner of the mise binary on Omarchy.
 # Never let mise self-update over a pacman-managed binary.
+# Omarchy's `/etc/mise/conf.d/omarchy.toml` already sets `upgrade.auto_prune = false`
+# and `hook_env.cache_ttl = "5s"`, and `/etc/mise/conf.d/omarchy-tools.toml` declares
+# no tools on Omarchy 4.6+ (system packages replaced lazy shims, so `disable_tools`
+# is not needed).
 self_update.auto = false
 tool_update.self_update_first = false
 tool_update.global_auto = false
-
-# Suppress unused Omarchy lazy shims declared in /etc/mise/conf.d/omarchy-tools.toml
-# so ~/.local/share/mise/shims does not intercept or lazy-install unwanted CLIs.
-# Tools we manage (e.g., node, gh, claude) stay enabled and are overridden cleanly
-# by conf.d/tools/mise.toml and conf.d/agents/mise.toml.
-disable_tools = ["codex", "opencode"]
 
 [bootstrap.packages]
 # Bash preexec hook for Atuin history recording (official Arch extra repo).
@@ -45,14 +43,20 @@ disable_tools = ["codex", "opencode"]
 "pacman:xdg-terminal-exec" = "latest"
 "pacman:zenity" = "latest"
 
-# Secondary terminal (media packages live in conf.d/media/mise.omarchy.toml).
+# Secondary terminal and browser (`brave-bin` is in Omarchy's `[omarchy]` OPR;
+# media packages live in conf.d/media/mise.omarchy.toml).
 "pacman:ghostty" = "latest"
+"pacman:brave-bin" = "latest"
 
 # Personal workstation apps (`personal` trait env).
+# Note: Omarchy's `[omarchy]` OPR ships stable `1password` (plus `1password-beta` and
+# `1password-cli`); install 1Password via `omarchy pkg` or OPR rather than AUR.
 "pacman:obsidian" = { env = "personal" }
 "pacman:signal-desktop" = { env = "personal" }
 
-# Gaming stack (`gaming` trait env; requires multilib enabled for lib32-* packages).
+# Gaming stack (`gaming` trait env; `[multilib]` is enabled by default in
+# `/etc/pacman.conf` on Omarchy for `steam`, `umu-launcher`, and `lib32-*`).
+# Zero AUR tail needed: `protontricks` is in `[extra]` and `umu-launcher` is in `[multilib]`.
 "pacman:steam" = { env = "gaming" }
 "pacman:gamemode" = { env = "gaming" }
 "pacman:lib32-gamemode" = { env = "gaming" }
@@ -62,13 +66,8 @@ disable_tools = ["codex", "opencode"]
 "pacman:lutris" = { env = "gaming" }
 "pacman:wine-staging" = { env = "gaming" }
 "pacman:winetricks" = { env = "gaming" }
-
-# Minimal AUR tail — revisit if Omarchy OPR or Cinque Flatpak policy absorbs these.
-# Note: Omarchy's OPR ships 1password-beta / 1password-cli; install 1Password via
-# `omarchy pkg` or OPR rather than duplicating AUR `1password` to avoid pacman conflicts.
-"aur:brave-bin" = "latest"
-"aur:protontricks" = { env = "gaming" }
-"aur:umu-launcher" = { env = "gaming" }
+"pacman:protontricks" = { env = "gaming" }
+"pacman:umu-launcher" = { env = "gaming" }
 
 # Orrery wallpapers come from solforge-theme. The palettes are vendored in
 # omarchy/themes/, but the wallpapers are large binaries, so clone them instead.
@@ -95,9 +94,12 @@ disable_tools = ["codex", "opencode"]
 "~/.config/omarchy/hooks/theme-set.d" = { source = "omarchy/hooks/theme-set.d", mode = "symlink-each" }
 
 # Orrery themes (`omarchy theme set orrery` / `orrery-light`).
+# Link wallpapers into Omarchy's native user-backgrounds path (`~/.config/omarchy/backgrounds/<slug>`,
+# discovered via `find -L` in `omarchy-theme-set`) instead of inside the symlinked theme dirs so
+# `conf.d/os/omarchy/themes/` stays clean in git.
 "~/.config/omarchy/themes" = { source = "omarchy/themes", mode = "symlink-each" }
-"~/.config/omarchy/themes/orrery/backgrounds" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-dark", mode = "symlink" }
-"~/.config/omarchy/themes/orrery-light/backgrounds" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-light", mode = "symlink" }
+"~/.config/omarchy/backgrounds/orrery" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-dark", mode = "symlink" }
+"~/.config/omarchy/backgrounds/orrery-light" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-light", mode = "symlink" }
 
 # Optional seam when custom Quickshell plugins are added:
 # "~/.config/omarchy/plugins" = { source = "omarchy/plugins", mode = "symlink-each" }

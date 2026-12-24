@@ -11,8 +11,8 @@ AGY_CLI_AUTO_COMPACT_OVERRIDE = "500K"
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
 [dotfiles]
-# Shared global instructions
-"~/.gemini/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+# Shared global instructions (matches `agy` global discovery and `omarchy agent instructions`)
+"~/.gemini/config/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
 
 # Mutable CLI settings: seed defaults only when missing, enforce fleet overrides
 "~/.gemini/antigravity-cli/settings.json/defaults" = { source = "agy/defaults.json", merge = "missing", format = "json", permissions = "0600" }
@@ -24,5 +24,5 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 # Scoped fnox MCP server wiring (0600, preserves user-added MCP servers)
 "~/.gemini/config/mcp_config.json/fnox" = { source = "shared/mcp-fnox.json", merge = true, format = "json", permissions = "0600" }
 
-# Shared portable skills (coexists cleanly with built-in/local skills; zero omp coupling)
-"~/.gemini/antigravity-cli/skills" = { source = "skills", mode = "symlink-each" }
+# Shared portable skills (coexists cleanly with Omarchy's `omarchy*` and local skills; zero omp coupling)
+"~/.gemini/config/skills" = { source = "skills", mode = "symlink-each" }

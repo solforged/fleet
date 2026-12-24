@@ -27,8 +27,8 @@ usage = "latest"
 
 # --- Shell navigation, search, and history ---
 "aqua:atuinsh/atuin" = "latest"
-# macOS uses native Homebrew bottles in `conf.d/os/mise.macos.toml` for eza,
-# btop, and navi because upstream GitHub releases ship Linux binaries only.
+# macOS uses native Homebrew bottles in `conf.d/os/mise.macos.toml` for eza
+# and navi because upstream GitHub releases ship Linux binaries only.
 "aqua:eza-community/eza" = { version = "latest", os = ["linux"] }
 "aqua:sharkdp/fd" = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
@@ -37,7 +37,9 @@ usage = "latest"
 "aqua:ajeetdsouza/zoxide" = "latest"
 
 # --- Monitoring, paging, and offline docs ---
-"aqua:aristocratos/btop" = { version = "latest", os = ["linux"] }
+# `btop` is intentionally omitted here: Omarchy ships dynamically linked `/usr/bin/btop`
+# via pacman (needed to `dlopen` `libnvidia-ml.so` for NVIDIA GPU stats, unlike static
+# `aqua:aristocratos/btop`), and macOS uses `brew:btop` in `conf.d/os/mise.macos.toml`.
 "github:walles/moor" = "latest"
 "aqua:denisidoro/navi" = { version = "latest", os = ["linux"] }
 "aqua:tealdeer-rs/tealdeer" = "latest"
