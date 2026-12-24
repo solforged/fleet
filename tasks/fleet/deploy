@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+#MISE description="Push fleet bootstrap configuration to remote hosts over Plane 1 OpenSSH"
+#USAGE flag "--host <host>" help="Target an ad-hoc SSH alias/address (e.g. sigil) or inventory host"
+#USAGE flag "--tag <tag>" help="Target matching hosts (requires declaring [bootstrap.remote.hosts.<name>])"
+#USAGE flag "--all" help="Target all hosts (requires declaring [bootstrap.remote.hosts.<name>])"
+#USAGE flag "--dry-run" help="Preview remote bootstrap changes without applying"
+#USAGE flag "--allow-dirty" help="Permit deploying from a working tree with uncommitted changes"
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
+if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
+  export MISE_CONFIG_DIR="$repo_root"
+fi
+
+host="${usage_host:-}"
+tag="${usage_tag:-}"
+all_hosts="${usage_all:-false}"
+dry_run="${usage_dry_run:-false}"
+allow_dirty="${usage_allow_dirty:-false}"
+
+if [[ -z "$host" && -z "$tag" && "$all_hosts" != "true" ]]; then
+  printf 'error: specify one of --host <name>, --tag <tag>, or --all.\n' >&2
+  exit 1
+fi
+
+if [[ "$allow_dirty" != "true" ]] && [[ -n "$(git status --porcelain)" ]]; then
+  printf 'error: working tree has uncommitted changes. Commit first or pass --allow-dirty.\n' >&2
+  exit 1
+fi
+
+remote_args=(bootstrap remote)
+if [[ -n "$host" ]]; then
+  remote_args+=(--host "$host")
+fi
+if [[ -n "$tag" ]]; then
+  remote_args+=(--tag "$tag")
+fi
+if [[ "$all_hosts" == "true" ]]; then
+  remote_args+=(--all)
+fi
+if [[ "$dry_run" == "true" ]]; then
+  remote_args+=(--dry-run)
+fi
+
+mise "${remote_args[@]}"

@@ -1,0 +1,12 @@
+# Always-on headless macOS power policy (`headless` trait: `sigil`).
+# mise has no dedicated [bootstrap.settings.macos.pmset] table, so an idempotent
+# capability-checked script is installed and run during the defaults phase.
+
+[bootstrap.files."/usr/local/bin/fleet-pmset-headless"]
+source = "macos/scripts/pmset-headless"
+owner = "root"
+group = "wheel"
+mode = "0755"
+
+[bootstrap.hooks]
+post-defaults = "/usr/local/bin/fleet-pmset-headless"

@@ -1,0 +1,2 @@
+# Seeded missing-only into ~/.config/gh/config.yml so `gh config set` remains writable.
+git_protocol: ssh

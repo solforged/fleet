@@ -1,0 +1,23 @@
+# Caps Lock (mapped to F13 by dev.mise.capslock-f13 hidutil LaunchDaemon)
+# modal app-summon leader for macOS workstations.
+# Grant Accessibility permission to skhd in System Settings > Privacy & Security.
+
+:: default
+:: leader @
+
+f13 ; leader
+leader < escape ; default
+leader < f13 ; default
+leader < ctrl - c ; default
+
+leader < t : skhd -k "escape"; /usr/bin/open -a "Tern"
+leader < shift - t : skhd -k "escape"; /usr/bin/open -a "Ghostty"
+leader < b : skhd -k "escape"; /usr/bin/open -a "Brave Browser"
+leader < n : skhd -k "escape"; /usr/bin/open -a "Obsidian"
+leader < c : skhd -k "escape"; /usr/bin/open -a "Signal"
+leader < o : skhd -k "escape"; /usr/bin/open -a "1Password"
+leader < f : skhd -k "escape"; /usr/bin/open -a "Finder"
+leader < s : skhd -k "escape"; /usr/bin/open -a "Steam"
+
+# shift - 0x2C is `?`: display quick shortcut reference dialog.
+leader < shift - 0x2C : skhd -k "escape"; /usr/bin/osascript -e 'tell me to activate' -e 'display dialog "Tap Caps Lock (or F13), then:\n\nt\tTern\n⇧t\tGhostty\nb\tBrave\nn\tObsidian\nc\tSignal\no\t1Password\nf\tFinder\ns\tSteam" with title "Summon shortcuts" buttons {"Close"} default button "Close"'

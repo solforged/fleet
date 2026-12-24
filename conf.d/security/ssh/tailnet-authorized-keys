@@ -1,0 +1,10 @@
+# Plane 1: Tailnet OpenSSH (TCP 22) authorized public keys.
+# Installed to root-owned /etc/fleet/tailnet-ssh-authorized-keys.
+# Mobile client (neos) is NEVER included here; neos uses Plane 2 (Tern UDP 8376).
+
+# Shared 1Password Fleet SSH key (controllers only: hyperion, amarna)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAISmrhtig/S6hGOlHOs2EuFjUj6GfEgxgqdeYWg4H+9 fleet-ssh
+
+# Break-glass YubiKey 5C Nano FIDO2 resident keys (PIN + touch required)
+verify-required sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAINwJ0eFuoHKO/aIpw486nocRP0VjtIzhhyylrErC99c5AAAABHNzaDo= yubikey-35904923
+verify-required sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIFOGvAq3Xug7ePqck6dXNo7mH9MBKyINmE9cAscrvNg8AAAABHNzaDo= yubikey-27235456

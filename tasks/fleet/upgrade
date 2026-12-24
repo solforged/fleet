@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade fleet tools and refresh multi-platform mise.lock (supports --bump and --pr)"
+#USAGE flag "--bump" help="Bump tool versions past configured ranges and update lockfile"
+#USAGE flag "--pr" help="Open a reviewable GitHub PR via `mise upgrade --bump --pr`"
+#USAGE flag "--self" help="Also run `mise self-update` (standalone installs only; skipped on Omarchy/Homebrew)"
+#USAGE flag "--platforms <platforms>" help="Comma-separated platforms to relock" default="macos-arm64,linux-x64"
+#USAGE flag "--dry-run" help="Preview upgrades without modifying files or installing"
+#USAGE arg "[tool]" help="Optional single tool name to upgrade"
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
+if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
+  export MISE_CONFIG_DIR="$repo_root"
+fi
+
+bump="${usage_bump:-false}"
+open_pr="${usage_pr:-false}"
+update_self="${usage_self:-false}"
+platforms="${usage_platforms:-macos-arm64,linux-x64}"
+dry_run="${usage_dry_run:-false}"
+target_tool="${usage_tool:-}"
+
+if [[ "$update_self" == "true" ]]; then
+  mise_bin="$(command -v mise)"
+  if [[ -d /usr/share/omarchy || "$mise_bin" == /usr/bin/* || "$mise_bin" == /opt/homebrew/* || "$mise_bin" == /usr/local/* ]]; then
+    printf 'Skipping mise self-update: %s is package-manager owned (use omarchy update / brew upgrade mise).\n' "$mise_bin"
+  elif [[ "$dry_run" == "true" ]]; then
+    printf '[dry-run] Would run: mise self-update --yes\n'
+  else
+    mise self-update --yes
+  fi
+fi
+
+upgrade_args=(upgrade)
+if [[ "$bump" == "true" || "$open_pr" == "true" ]]; then
+  upgrade_args+=(--bump)
+fi
+if [[ "$open_pr" == "true" ]]; then
+  upgrade_args+=(--pr)
+fi
+if [[ "$dry_run" == "true" ]]; then
+  upgrade_args+=(--dry-run)
+fi
+if [[ -n "$target_tool" ]]; then
+  upgrade_args+=("$target_tool")
+fi
+
+mise "${upgrade_args[@]}"
+
+if [[ "$dry_run" != "true" && "$open_pr" != "true" ]]; then
+  mise lock --global --platform "$platforms"
+  git diff --stat -- mise.lock locks/ 2>/dev/null || true
+fi

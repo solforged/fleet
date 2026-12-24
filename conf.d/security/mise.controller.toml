@@ -1,0 +1,25 @@
+# Controller workstation security layer (`controller` trait: `hyperion`, `amarna`).
+# Exposes both `GitHub` and `Fleet SSH` in the 1Password SSH agent and adds
+# outbound Tailscale SSH host aliases for hosts running Plane 1 OpenSSH.
+# Leaf hosts (`aster`, `sigil`) never activate this fragment.
+
+[dotfiles]
+"~/.config/1Password/ssh/agent.toml" = { source = "1password/agent-controller.toml", mode = "symlink" }
+
+[bootstrap.ssh.config."*"]
+identity_agent = "1password"
+
+[bootstrap.ssh.config.amarna]
+hostname = "amarna.ostrich-rigel.ts.net"
+user = "admin"
+port = 22
+
+[bootstrap.ssh.config.hyperion]
+hostname = "hyperion.ostrich-rigel.ts.net"
+user = "admin"
+port = 22
+
+[bootstrap.ssh.config.sigil]
+hostname = "sigil.ostrich-rigel.ts.net"
+user = "admin"
+port = 22

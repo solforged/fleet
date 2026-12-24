@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+#MISE description="Verify mise, packslip, fnox, hk, and Omarchy host hygiene (read-only)"
+#USAGE flag "--strict" help="Exit non-zero on warnings as well as hard errors"
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
+if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
+  export MISE_CONFIG_DIR="$repo_root"
+fi
+
+strict="${usage_strict:-false}"
+warnings=0
+errors=0
+
+warn() {
+  printf 'WARN: %s\n' "$1" >&2
+  warnings=$((warnings + 1))
+}
+
+err() {
+  printf 'ERR:  %s\n' "$1" >&2
+  errors=$((errors + 1))
+}
+
+printf '=== 1. mise binary & ownership ===\n'
+if mise_bin="$(command -v mise 2>/dev/null)"; then
+  printf 'mise binary: %s (%s)\n' "$mise_bin" "$(mise --version)"
+  if [[ -x /usr/bin/mise && -x "${HOME}/.local/bin/mise" ]]; then
+    warn "Dual mise installs detected (/usr/bin/mise and ~/.local/bin/mise); remove one to avoid update splits."
+  fi
+else
+  err "mise is not on PATH."
+fi
+
+printf '\n=== 2. mise config & host selection ===\n'
+resolved_repo="$(cd "$repo_root" && pwd -P)"
+if [[ -e "$default_mise_config_dir" ]]; then
+  resolved_cfg="$(cd "$default_mise_config_dir" 2>/dev/null && pwd -P || true)"
+  if [[ "$resolved_cfg" == "$resolved_repo" ]]; then
+    printf '%s -> %s (ok)\n' "$default_mise_config_dir" "$resolved_repo"
+  else
+    warn "${default_mise_config_dir} does not point to ${resolved_repo} (link or adopt so bare config.toml/miserc.toml load globally)."
+  fi
+else
+  warn "${default_mise_config_dir} is missing (run: ln -s ${resolved_repo} ${default_mise_config_dir})."
+fi
+if [[ -f "${repo_root}/miserc.local.toml" ]]; then
+  printf 'miserc.local.toml: present\n'
+elif [[ -n "${MISE_ENV:-}" ]]; then
+  printf 'MISE_ENV=%s (no miserc.local.toml)\n' "$MISE_ENV"
+else
+  warn "Neither miserc.local.toml nor MISE_ENV is set; conf.d/hosts/mise.<host>.toml and trait modules under conf.d/<module>/ will not load."
+fi
+if command -v mise >/dev/null 2>&1; then
+  mise config ls || warn "mise config ls reported an issue."
+  mise doctor || warn "mise doctor reported warnings."
+fi
+
+printf '\n=== 3. packslip signer pins ===\n'
+if command -v mise >/dev/null 2>&1; then
+  mise packslip pins || warn "Could not list packslip signer pins."
+fi
+
+printf '\n=== 4. fnox & secret store hygiene ===\n'
+if command -v fnox >/dev/null 2>&1; then
+  fnox doctor || warn "fnox doctor reported issues."
+  fnox_cfg="${XDG_CONFIG_HOME:-${HOME}/.config}/fnox/config.toml"
+  if [[ -f "$fnox_cfg" ]]; then
+    if [[ "$(uname -s)" == "Darwin" ]]; then
+      perms="$(stat -f '%Lp' "$fnox_cfg")"
+    else
+      perms="$(stat -c '%a' "$fnox_cfg")"
+    fi
+    if [[ "$perms" != "600" ]]; then
+      warn "${fnox_cfg} has mode ${perms} (expected 600)."
+    else
+      printf '%s permissions: 0600 (ok)\n' "$fnox_cfg"
+    fi
+    if command -v python3 >/dev/null 2>&1; then
+      op_token_env="$(
+        python3 - "$fnox_cfg" <<'PY' 2>/dev/null || printf 'unknown'
+import sys, tomllib
+with open(sys.argv[1], "rb") as fh:
+    data = tomllib.load(fh)
+sec = data.get("secrets", {}).get("OP_SERVICE_ACCOUNT_TOKEN")
+if sec is None:
+    print("missing")
+elif isinstance(sec, dict) and sec.get("env") is False:
+    print("ok")
+else:
+    print("exposed")
+PY
+      )"
+      case "$op_token_env" in
+        ok) printf 'OP_SERVICE_ACCOUNT_TOKEN env = false: ok\n' ;;
+        missing) warn "OP_SERVICE_ACCOUNT_TOKEN not enrolled yet in ${fnox_cfg}." ;;
+        exposed) err "OP_SERVICE_ACCOUNT_TOKEN in ${fnox_cfg} MUST set env = false." ;;
+        *) warn "Could not verify OP_SERVICE_ACCOUNT_TOKEN env flag in ${fnox_cfg}." ;;
+      esac
+    fi
+  else
+    warn "${fnox_cfg} does not exist yet."
+  fi
+  if ! fnox --non-interactive provider test op >/dev/null 2>&1; then
+    warn "fnox 1Password 'op' provider test failed (enroll OP_SERVICE_ACCOUNT_TOKEN if not yet set up)."
+  else
+    printf 'fnox op provider: ok\n'
+  fi
+else
+  warn "fnox is not installed on PATH."
+fi
+
+printf '\n=== 5. Unified Bash 5 & Omarchy boundary checks ===\n'
+bash_major="$(bash -c 'printf "%s" "${BASH_VERSINFO[0]}"' 2>/dev/null || printf '0')"
+bash_bin="$(command -v bash 2>/dev/null || printf 'missing')"
+if ((bash_major >= 5)); then
+  printf 'Active bash: %s (v%s, ok)\n' "$bash_bin" "$bash_major"
+else
+  warn "Active bash is ${bash_bin} (major=${bash_major}); expected Bash 5+ (install brew:bash on macOS)."
+fi
+
+if [[ -f "${HOME}/.bashrc" ]] && grep -q 'rc\.bash' "${HOME}/.bashrc" 2>/dev/null; then
+  printf '~/.bashrc fleet block: present (ok)\n'
+else
+  warn "~/.bashrc does not source ~/.config/bash/rc.bash yet (run mise bootstrap)."
+fi
+
+if [[ -d /usr/share/omarchy ]]; then
+  printf 'Omarchy host detected (/usr/share/omarchy present).\n'
+  login_shell="$(getent passwd "$USER" 2>/dev/null | cut -d: -f7 || printf '%s' "${SHELL:-}")"
+  if [[ "$login_shell" != */bash ]]; then
+    err "Login shell is ${login_shell} on Omarchy; keep login shell as /bin/bash."
+  else
+    printf 'Omarchy login shell: %s (ok)\n' "$login_shell"
+  fi
+  if [[ -d "${HOME}/.local/share/mise" ]] && find "${HOME}/.local/share/mise" -uid 0 -print -quit 2>/dev/null | grep -q .; then
+    err "Root-owned files found in ~/.local/share/mise (never run sudo omarchy update)."
+  fi
+  if command -v mise >/dev/null 2>&1; then
+    self_auto="$(mise settings get self_update.auto 2>/dev/null || printf 'unknown')"
+    if [[ "$self_auto" != "false" ]]; then
+      warn "self_update.auto is '${self_auto}' on Omarchy (should be false so pacman/omarchy update owns mise)."
+    fi
+  fi
+elif [[ "$(uname -s)" == "Darwin" ]]; then
+  login_shell="$(dscl . -read "/Users/${USER}" UserShell 2>/dev/null | awk '{print $2}' || printf '%s' "${SHELL:-}")"
+  if [[ "$login_shell" == "/opt/homebrew/bin/bash" ]]; then
+    printf 'macOS login shell: %s (ok)\n' "$login_shell"
+  else
+    warn "macOS login shell is ${login_shell} (expected /opt/homebrew/bin/bash; add to /etc/shells and chsh)."
+  fi
+fi
+
+printf '\n=== 6. Git signing & hk hooks ===\n'
+printf 'git gpg.format: %s\n' "$(git config --get gpg.format 2>/dev/null || printf 'unset')"
+if command -v hk >/dev/null 2>&1; then
+  printf 'hk: %s\n' "$(hk --version)"
+else
+  warn "hk is not installed on PATH."
+fi
+
+printf '\nSummary: %d error(s), %d warning(s).\n' "$errors" "$warnings"
+if ((errors > 0)); then
+  exit 1
+fi
+if [[ "$strict" == "true" ]] && ((warnings > 0)); then
+  exit 1
+fi

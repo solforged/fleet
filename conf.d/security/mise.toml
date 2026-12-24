@@ -1,0 +1,39 @@
+# Universal two-plane SSH/Tern baseline and managed `fnox` defaults.
+#
+# Trust boundary invariants:
+# - Tailscale SSH stays OFF (`--ssh=false`) across the fleet.
+# - Plane 1 (OpenSSH TCP 22) is opt-in via `mise.tailnet-sshd.toml` (`hyperion`,
+#   `amarna`, `sigil`; leaf laptop `aster` omits `tailnet-sshd`).
+# - Plane 2 (Tern remote UDP 8376): marked block inside `~/.ssh/authorized_keys`
+#   synced by `fleet-sync-tern-keys` (`neos` + `Fleet SSH`), preserving manual
+#   `tern remote pair` entries outside the block. `neos` NEVER gets TCP 22 access.
+# - Controller SSH aliases and `Fleet SSH` 1Password exposure live strictly in
+#   `mise.controller.toml` (`hyperion` and `amarna`).
+
+[dotfiles]
+"~/.config/fleet/tern-authorized-keys" = { source = "ssh/tern-authorized-keys", mode = "symlink" }
+"~/.local/bin/fleet-sync-tern-keys" = { source = "ssh/sync-tern-authorized-keys", mode = "symlink" }
+
+# Universal OpenSSH hardening/multiplexing defaults placed via a `[dotfiles]`
+# marker block so per-host `[bootstrap.ssh.config."*"]` entries never clobber them.
+"~/.ssh/config/fleet-defaults" = { block = '''
+Host *
+  ForwardAgent no
+  HashKnownHosts no
+  ServerAliveInterval 60
+  ServerAliveCountMax 3
+  ControlMaster auto
+  ControlPersist 10m
+  ControlPath ~/.ssh/cm-%C
+''' }
+
+# Managed `fnox` defaults merged into `~/.config/fnox/config.toml` (0600) while
+# preserving host-local `age-se`/`age` providers and encrypted keys.
+"~/.config/fnox/config.toml/fleet-defaults" = { source = "../../fnox.toml", merge = true, format = "toml", permissions = "0600" }
+
+[bootstrap.hooks]
+post-dotfiles = "~/.local/bin/fleet-sync-tern-keys"
+
+[bootstrap.ssh.config."github.com"]
+hostname = "github.com"
+user = "git"

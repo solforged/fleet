@@ -1,0 +1,5 @@
+# Headless SSH signing (`headless` trait: `sigil`).
+# Uses stock `ssh-keygen` instead of 1Password desktop `op-ssh-sign`.
+
+[dotfiles]
+"~/.config/git/platform.conf" = { source = "git/platform-headless.conf", mode = "symlink" }

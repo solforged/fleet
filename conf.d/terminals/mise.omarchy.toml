@@ -1,0 +1,23 @@
+# Tern remote user systemd service on Omarchy (Plane 2, direct UDP 8376 over Tailscale).
+# Deployed to ~/.config/systemd/user/dev.mise.tern-remote.service via `mise bootstrap`.
+#
+# One-time host prerequisites on a fresh Omarchy install (see docs/omarchy.md):
+#   sudo loginctl enable-linger "$USER"
+#   sudo systemctl enable --now tailscaled pcscd.socket
+
+[bootstrap.linux.systemd.units.tern-remote]
+description = "Tern remote sessions (Plane 2, direct UDP 8376 over Tailscale)"
+type = "exec"
+after = ["network-online.target"]
+exec_start = "/usr/bin/env tern remote serve --user --relay none"
+restart = "on-failure"
+restart_sec = "2s"
+wanted_by = ["default.target"]
+
+[bootstrap.linux.systemd.units.tern-remote.environment]
+PATH = "%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin"
+
+[dotfiles]
+# Official mise drop-in pattern for systemd directives outside the unit schema:
+# preserve running terminal sessions across service restarts via KillMode=process.
+"~/.config/systemd/user/dev.mise.tern-remote.service.d/killmode.conf" = { source = "tern/systemd/tern-remote-killmode.conf", mode = "symlink" }

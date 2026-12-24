@@ -1,0 +1,22 @@
+# solforge-light — rendered from solforge-theme/palettes/solforge-light.toml
+background = f6f1e6
+foreground = 2a2120
+cursor-color = 765411
+selection-background = e9d4c6
+selection-foreground = 2a2120
+palette = 0=#dfd4c1
+palette = 1=#a82a38
+palette = 2=#3f6534
+palette = 3=#7c580f
+palette = 4=#305092
+palette = 5=#803b7a
+palette = 6=#1e6763
+palette = 7=#362b29
+palette = 8=#6c5b50
+palette = 9=#871b27
+palette = 10=#2c4d23
+palette = 11=#604207
+palette = 12=#1f3a75
+palette = 13=#63275e
+palette = 14=#124e4b
+palette = 15=#1a1312

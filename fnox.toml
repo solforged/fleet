@@ -1,0 +1,93 @@
+#:schema https://fnox.jdx.dev/schema.json
+# Managed fleet fnox configuration (merged into `~/.config/fnox/config.toml`
+# via `conf.d/security/mise.toml` using `merge = true`, mode 0600).
+#
+# Host-local providers (`age-se` on macOS, `age` on Linux LUKS2) and per-host
+# encrypted `OP_SERVICE_ACCOUNT_TOKEN` live in `~/.config/fnox/config.toml` or
+# gitignored `fnox.local.toml` — NEVER commit plaintext secrets or private keys.
+
+# Keep secrets out of ambient interactive shells; inject only via `fnox exec`,
+# `mise` `[secrets.fnox]` task grants, or `fnox mcp`.
+env = "exec"
+
+[audit]
+enabled = true
+
+# MCP broker contract for coding agents (agy, omp, claude-code):
+# Omit `get_secret` so agents run commands with scrubbed output or request
+# user-approved access rather than reading raw secret values directly.
+[mcp]
+tools = ["exec", "request_secret"]
+
+# Read-only 1Password Service Account scoped solely to the `Agents` vault.
+# Enroll once per host into the host-local age provider with `env = false`:
+#   fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age-se --env false -g   # macOS
+#   fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age --env false -g      # Linux
+[providers.op]
+type = "1password"
+vault = "Agents"
+token = { secret = "OP_SERVICE_ACCOUNT_TOKEN" }
+
+# Break-glass hardware recipients (YubiKey 5C Nano PIV Slot 82 public keys;
+# private keys never leave the tokens). Safe to commit: public keys only.
+[providers.age-yubikey]
+type = "age"
+key_file = "~/.config/fnox/age-yubikey.txt"
+
+[providers.age-yubikey.recipients]
+piv-primary = "age1tag1q2xxhz6gm9v3jvk2k4ud94fpa9p0l6rvg6fushf0zcpdcpdmdzgf5a3p3uw"
+piv-backup = "age1tag1qvjk8kdulzd5kxq7sxc2f85zw7lgkfa2v68suxrsfx5k7rpfzc0ry9fudtt"
+
+# --- Host-local provider templates (enroll in `~/.config/fnox/config.toml`) ---
+# macOS Secure Enclave (`age-plugin-se`):
+#   age-plugin-se keygen -o ~/.config/fnox/age-se.txt --access-control=any-biometry-or-passcode
+#   chmod 600 ~/.config/fnox/age-se.txt
+#
+# [providers.age-se]
+# type = "age"
+# key_file = "~/.config/fnox/age-se.txt"
+#
+# [providers.age-se.recipients]
+# hyperion = "age1se1..."
+# aster = "age1se1..."
+# sigil = "age1se1..."
+#
+# Linux LUKS2 host key (`amarna`):
+#   age-keygen -o ~/.config/fnox/age.txt && chmod 600 ~/.config/fnox/age.txt
+#
+# [providers.age]
+# type = "age"
+# key_file = "~/.config/fnox/age.txt"
+#
+# [providers.age.recipients]
+# amarna = "age1..."
+
+[secrets.TAILSCALE_API_KEY]
+provider = "op"
+value = "Tailscale/credential"
+description = "Tailscale API key for the ostrich-rigel tailnet (use - as the tailnet)"
+
+# Host-local secrets (enrolled per host via `fnox set ... -g`; intentionally
+# omitted from `[secrets]` here because fnox replaces secret entries wholesale
+# across config layers, so a stub entry in repo-root `fnox.toml` shadows the
+# host's `provider`/`value` in `~/.config/fnox/config.toml` whenever CWD is
+# this repo. `tasks/fleet/doctor` verifies `env = false` is set on host):
+# - `OP_SERVICE_ACCOUNT_TOKEN` (`provider = "age-se"` or `"age"`, `env = false`)
+# - `GITHUB_READONLY_TOKEN` (`provider = "age-se"` or `"age"`)
+#
+# For `fnox sync --local-file` offline caching, set `default_provider = "age-se"`
+# (macOS) or `default_provider = "age"` (Linux) in `~/.config/fnox/config.toml`,
+# or pass `--fnox-provider <name>` to `mise run -g fleet:sync --sync-fnox`.
+
+# Explicit allowlist for `fnox forward serve` over SSH to headless/remote hosts.
+# Never forward the raw `fnox daemon` socket to untrusted remotes.
+[forward]
+secrets = ["TAILSCALE_API_KEY"]
+use_daemon = false
+
+# Encrypted host credential file templates (deployed with 0600 via `fnox files write`
+# or `mise dot` `mode = "fnox"`). Populate per host with `fnox set --file <path>`:
+#
+# [files]
+# "~/.config/codex/smb.cred" = { provider = "age", value = "YWdl..." }       # amarna Codex NAS CIFS (0600)
+# "~/.hermes/.op.env" = { provider = "age-se", value = "YWdl..." }           # hyperion Hermes vault token

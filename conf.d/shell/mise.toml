@@ -1,0 +1,35 @@
+# Cross-OS unified Bash 5 shell, Starship prompt, history, pager, cheatsheets,
+# and media CLI configuration. Relative `source` paths resolve from `conf.d/shell/`.
+
+[dotfiles]
+# --- Bash 5 (layered cleanly over Omarchy's /etc/skel/.bashrc via marker blocks) ---
+"~/.config/bash/env.bash" = { source = "bash/env.bash", mode = "symlink" }
+"~/.config/bash/profile.bash" = { source = "bash/profile.bash", mode = "symlink" }
+"~/.config/bash/rc.bash" = { source = "bash/rc.bash", mode = "symlink" }
+"~/.config/bash/aliases.bash" = { source = "bash/aliases.bash", mode = "symlink" }
+"~/.config/bash/lookup.bash" = { source = "bash/lookup.bash", mode = "symlink" }
+"~/.config/bash/1password-plugins.bash" = { source = "bash/1password-plugins.bash", mode = "symlink" }
+"~/.config/bash/inputrc" = { source = "bash/inputrc", mode = "symlink" }
+
+"~/.bash_profile/fleet" = { block = '''
+# Fleet login shell configuration (Homebrew PATH, shims, and interactive .bashrc handoff).
+[[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/profile.bash" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/profile.bash"
+''' }
+
+"~/.bashrc/fleet" = { block = '''
+# Fleet interactive Bash configuration (layers cleanly after Omarchy defaults).
+[[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/bash/rc.bash" ]] && source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/rc.bash"
+''' }
+
+# --- Starship prompt (shared across macOS and Omarchy) ---
+"~/.config/starship.toml" = { source = "starship/starship.toml", mode = "symlink" }
+
+# --- Core CLI utilities ---
+"~/.config/atuin/config.toml" = { source = "atuin/config.toml", mode = "symlink" }
+"~/.config/bat/config" = { source = "bat/config", mode = "symlink" }
+"~/.config/btop/btop.conf" = { source = "btop/btop.conf", mode = "symlink" }
+"~/.config/navi/config.yaml" = { source = "navi/config.yaml", mode = "symlink" }
+"~/.config/navi/cheats" = { source = "navi/cheats", mode = "symlink-each" }
+"~/.config/tealdeer/config.toml" = { source = "tealdeer/config.toml", mode = "symlink" }
+"~/.config/tealdeer/pages" = { source = "tealdeer/pages", mode = "symlink-each" }
+"~/.config/yt-dlp/config" = { source = "yt-dlp/config", mode = "symlink" }

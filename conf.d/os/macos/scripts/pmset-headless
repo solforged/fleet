@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Idempotent always-on power policy for headless Macs (sigil).
+# Checks `pmset -g cap` first so unsupported flags on a given Mac model never fail.
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+  exec sudo /usr/local/bin/fleet-pmset-headless "$@"
+fi
+
+pmset_caps="$(/usr/bin/pmset -g cap 2>/dev/null || true)"
+for kv in \
+  "displaysleep:0" \
+  "womp:1" \
+  "powernap:0" \
+  "standby:0" \
+  "sleep:0" \
+  "disksleep:0" \
+  "autorestart:1"; do
+  key="${kv%%:*}"
+  val="${kv#*:}"
+  if printf '%s\n' "$pmset_caps" | /usr/bin/grep -Eq "^[[:space:]]*${key}$"; then
+    /usr/bin/pmset -a "$key" "$val"
+  fi
+done
+
+/usr/sbin/systemsetup -setrestartpowerfailure on >/dev/null 2>&1 || true
+/usr/sbin/systemsetup -setrestartfreeze on >/dev/null 2>&1 || true
+/usr/sbin/systemsetup -setallowpowerbuttontosleepcomputer off >/dev/null 2>&1 || true

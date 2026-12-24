@@ -1,0 +1,31 @@
+# Base macOS Homebrew packages, standalone mise self-update policy, and modern
+# Bash 5 login shell shared by all Macs (`auto_env`: `macos`).
+# Interactive desktop packages, launchd services, and defaults live in
+# `mise.macos-desktop.toml`; headless power policy lives in `mise.headless.toml`.
+
+# Assumes macOS installs mise standalone (`curl https://mise.run | sh`) so
+# `mise self-update` owns `~/.local/bin/mise` cleanly. If a Mac installs mise
+# via Homebrew instead, set `self_update.auto = false` in `config.local.toml`
+# and upgrade with `brew upgrade mise`.
+[settings]
+self_update.auto = "1d"
+tool_update.self_update_first = true
+
+[bootstrap.packages]
+# Modern Bash 5 + completions + preexec hook (aligns macOS with Omarchy's Bash).
+"brew:bash" = { os = "macos" }
+"brew:bash-completion@2" = { os = "macos" }
+"brew:bash-preexec" = { os = "macos" }
+
+# Base security & CLI formulae.
+"brew:ykman" = { os = "macos" }
+"brew:pam-reattach" = { os = "macos" }
+"brew-cask:1password-cli" = { os = "macos" }
+
+# Headless Tailscale CLI/daemon (`sigil`); interactive workstations use `tailscale-app`.
+"brew:tailscale" = { os = "macos", env = "headless" }
+
+# Declaratively register Homebrew Bash 5 in /etc/shells and switch login shell on macOS.
+# Scoped strictly to `mise.macos.toml` so Linux/Omarchy login shells are never touched.
+[bootstrap.user]
+login_shell = "/opt/homebrew/bin/bash"

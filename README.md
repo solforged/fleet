@@ -1,0 +1,107 @@
+# dotfiles
+
+Clean-slate, multi-OS fleet configuration built on **`mise`** (`mise bootstrap`, `mise dot`, `mise.lock`), **`packslip`**, **`fnox`**, and **`hk`** across macOS (`macos-arm64`) and Arch/Omarchy 4.6+ (`linux-x64`), structured for a clean Omarchy Cinque transition.
+
+See [Omarchy Runbook](docs/omarchy.md) for Omarchy 4.6+ ownership boundaries, hardware setup, and Cinque readiness on `amarna`.
+
+## Fleet Inventory
+
+| Host | OS / Arch | Role | Opt-in Trait Set (`miserc.toml`) | Notable Traits |
+| --- | --- | --- | --- | --- |
+| `hyperion` | macOS (`macos-arm64`) | Primary workstation (controller) | `controller`, `workstation`, `macos-desktop`, `tailnet-sshd`, `personal`, `agents`, `gaming`, `hyperion` | Standalone `mise` (`self_update.auto = "1d"`), CapsLock→F13 + `skhd`, host casks (`calibre`, `iina`, `tinycast`) |
+| `amarna` | Arch / Omarchy (`linux-x64`) | Bare-metal desktop (controller) | `controller`, `workstation`, `tailnet-sshd`, `personal`, `agents`, `gaming`, `omarchy`, `amarna` | `pacman`/`omarchy update` owns `mise`, Hyprland Lua, 4K@1.25x, NVIDIA CUDA 12.0, `tern-remote` |
+| `aster` | macOS (`macos-arm64`) | Secondary laptop (leaf) | `workstation`, `macos-desktop`, `personal`, `agents`, `aster` | Leaf isolation: no `tailnet-sshd`, no fleet SSH aliases (`GitHub` key only) |
+| `sigil` | macOS (`macos-arm64`) | Headless Mac Studio (leaf) | `headless`, `tailnet-sshd`, `personal`, `agents`, `auto-pull`, `sigil` | 1Password CLI only, headless `pmset`, 30-min boot-safe signed pull |
+
+## Repository Layout
+
+```text
+.
+├── miserc.toml                 # auto_env, env_conf_d, flat host [env_sets] (host last)
+├── miserc.local.toml.example   # Copy to gitignored miserc.local.toml per host
+├── config.toml                 # Single root config: lockfile, 24h cooldown, [secrets.fnox], [vars]
+├── mise.lock                   # Multi-platform global lockfile (macos-arm64, linux-x64)
+├── conf.d/                     # 9 unnumbered, 1-level-deep folder fragments
+│   ├── agents/                 # Agent CLIs (omp, ovnfs, obsidian-headless)
+│   ├── editors/                # Neovim (nvim/init.lua, colorschemes)
+│   ├── hosts/                  # Purely additive host deltas (mise.{hyperion,amarna,aster,sigil}.toml + amarna/)
+│   ├── os/                     # OS slices: macos/ (update policy, Homebrew, skhd, defaults) & omarchy/ (pacman/aur, Hyprland, hooks)
+│   ├── security/               # Two-plane SSH/Tern, 1Password agent, fnox merge, auto-pull
+│   ├── shell/                  # Bash 5, starship, atuin, bat, btop, navi, tealdeer, yt-dlp
+│   ├── terminals/              # ghostty/ (config, themes) & tern/ (themes, settings merges, Omarchy systemd unit)
+│   ├── tools/                  # Cross-OS portable CLIs (packslip -> aqua -> github -> cargo)
+│   └── vcs/                    # git/, jj/, lazygit/, gh/ (desktop, linux, headless variants)
+├── tasks/fleet/                # Executable #MISE + #USAGE fleet tasks
+├── scripts/
+│   └── signed-pull             # Fail-closed signed auto-pull runner for sigil
+├── fnox.toml                   # Managed fnox defaults, MCP broker, providers, [forward]
+├── hk.pkl                      # Pre-commit (taplo, shellcheck, shfmt, gitleaks) & pre-push
+└── docs/
+    └── omarchy.md              # Omarchy 4.6+ ownership boundaries & Cinque runbook
+```
+
+## Configuration Discovery & Precedence
+
+`mise` discovers bare `miserc.toml`, `miserc.local.toml`, `config.toml`, `conf.d/`, and global `tasks/` inside `$MISE_CONFIG_DIR` (`~/.config/mise`). Within `$MISE_CONFIG_DIR`, files evaluate from lowest to highest precedence:
+
+1. `conf.d/<module>/mise.toml` → `mise.<env>.toml` (alphabetical by module; relative `source` resolves from `conf.d/<module>/`)
+2. `config.toml` (shared fleet-wide defaults only; omits `self_update.auto`, `tool_update.*`, and `disable_tools` so OS modules never conflict with root)
+3. Optional root `config.<env>.toml` (e.g., `config.<host>.toml`) and gitignored `config.local.toml` / `config.<env>.local.toml`
+
+Opt-in traits (`macos-desktop`, `tailnet-sshd`, `controller`, `headless`, `auto-pull`, `omarchy`, `personal`, `agents`, `gaming`) keep modules strictly additive so `conf.d/hosts/` never overlaps alphabetically later modules; if a machine ever needs a last-writer override over `config.toml` or a later `conf.d/` module, drop it into root `config.<host>.toml` (tracked) or `config.local.toml` (gitignored) on demand.
+
+## Policy & Trust Boundaries
+
+- **Unified Bash 5 & Omarchy alignment:** All four hosts standardize on modern Bash 5 + shared Starship (`aqua:starship/starship` + `~/.config/starship.toml`). macOS installs `brew:bash`, `brew:bash-completion@2`, and `brew:bash-preexec` and sets `[bootstrap.user] login_shell = "/opt/homebrew/bin/bash"` in `conf.d/os/mise.macos.toml`; Omarchy keeps `/bin/bash`. `conf.d/shell/mise.toml` layers via additive `~/.bashrc/fleet` and `~/.bash_profile/fleet` blocks (`~/.config/bash/rc.bash`), guarding Omarchy-owned inits (`mise`, `starship`, `zoxide`, `fzf`, `bash-completion`) behind `[[ ! -d /usr/share/omarchy ]]` while running `atuin` + `bash-preexec`, `direnv`, `navi`, and readline overrides across every host.
+- **Binary provenance (`packslip`):** Tools publishing signed `packslip.sigstore.json` release manifests (`fnox`, `hk`, `packslip`) install via `mise`'s built-in `packslip:` backend with TOFU signer pinning (`mise packslip pins`), cryptographic digest verification, and automatic completions/man pages. Other portable CLIs prefer `aqua:`, then `github:`, then `cargo:`.
+- **Hybrid lockfile + self-update:** `config.toml` enforces `lockfile = true`, `lockfile_platforms = ["macos-arm64", "linux-x64"]`, and `minimum_release_age = "24h"`. Hosts reconcile deterministically via `mise install --locked`, while bumps flow through `mise run -g fleet:upgrade --bump --pr`. Standalone macOS enables `self_update.auto = "1d"` in `conf.d/os/mise.macos.toml`; Omarchy keeps it disabled in `conf.d/os/mise.omarchy.toml` so `pacman` / `omarchy update` owns `/usr/bin/mise`.
+- **Secrets broker (`fnox`):** `fnox.toml` sets top-level `env = "exec"`, `[audit] enabled = true`, and `[mcp] tools = ["exec", "request_secret"]` (omitting `get_secret`), merged into `~/.config/fnox/config.toml` (`0600`) without clobbering host-local keys. macOS protects `OP_SERVICE_ACCOUNT_TOKEN` (`env = false`) with Secure Enclave (`age-plugin-se`), Linux uses a host `age` key on LUKS2, YubiKey 5C Nano PIV Slot 82 public keys provide break-glass recovery, and `fnox forward serve` handles whitelisted SSH forwarding to headless hosts.
+- **Two-plane SSH & signed pushes:** Tailscale SSH stays disabled everywhere. Plane 1 (Tailnet OpenSSH TCP 22) serves `hyperion`, `amarna`, and `sigil` via `Fleet SSH` + YubiKey FIDO2 break-glass keys (forwarding disabled); `aster` has no inbound `tailnet-sshd` and no outbound fleet aliases. Plane 2 (Tern remote UDP 8376) serves `neos` and controllers without granting TCP 22 OpenSSH access. Local commits stay unsigned; `hk.pkl` and `git/pre-push` scan with `gitleaks` and require trusted `G` signatures before pushing `main`, and `sigil` verifies signatures fail-closed before pulling.
+
+## Fresh-Machine Bootstrap
+
+1. **Install `mise`:**
+   - **macOS (`hyperion`, `aster`, `sigil`):** install standalone via `curl https://mise.run | sh` so `self_update.auto = "1d"` owns `~/.local/bin/mise`.
+   - **Omarchy (`amarna`):** use Omarchy's `pacman`-managed `/usr/bin/mise` (never install a second `~/.local/bin/mise`).
+2. **Clone and wire `~/.config/mise`:**
+   ```sh
+   git clone https://github.com/solforged/dotfiles.git ~/src/dotfiles
+   ln -s ~/src/dotfiles ~/.config/mise   # back up or remove any empty ~/.config/mise first
+   cd ~/.config/mise
+   cp miserc.local.toml.example miserc.local.toml
+   # Uncomment `env = ["<host>"]` in miserc.local.toml
+   ```
+   *(Or adopt directly into `~/.config/mise` with `mise bootstrap --adopt solforged/dotfiles`.)*
+3. **Preview and apply:**
+   ```sh
+   mise run -g fleet:bootstrap --dry-run
+   mise run -g fleet:bootstrap --yes
+   ```
+4. **Enroll host-local `fnox` encryption and the 1Password `Agents` service account:**
+   ```sh
+   # macOS (Secure Enclave):
+   age-plugin-se keygen -o ~/.config/fnox/age-se.txt --access-control=any-biometry-or-passcode
+   chmod 600 ~/.config/fnox/age-se.txt
+   fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age-se --env false -g
+
+   # Linux (LUKS2 local age key):
+   age-keygen -o ~/.config/fnox/age.txt && chmod 600 ~/.config/fnox/age.txt
+   fnox set OP_SERVICE_ACCOUNT_TOKEN --provider age --env false -g
+   ```
+5. **Install hooks and run diagnostics:**
+   ```sh
+   hk install
+   mise run -g fleet:doctor
+   ```
+
+## Day-2 Tasks
+
+| Task | Purpose |
+| --- | --- |
+| `mise run -g fleet:plan` | Read-only `mise bootstrap plan` + `mise outdated --global` drift report |
+| `mise run -g fleet:sync` | Pull repo, run platform OS updater (`omarchy update` or `brew`), apply bootstrap, re-assert `mise install --locked` |
+| `mise run -g fleet:lock` | Regenerate multi-platform global `mise.lock` (`macos-arm64`, `linux-x64`) |
+| `mise run -g fleet:upgrade --bump --pr` | Upgrade tools, relock both platforms, and open a reviewable GitHub PR |
+| `mise run -g fleet:doctor` | Read-only audit (`mise` ownership, `~/.config/mise` link, `packslip` pins, `fnox` `0600` + `env = false`, Bash 5 & Omarchy hygiene, `hk`) |
+| `mise run -g fleet:gc` | Prune unused `mise` tool versions, download caches, and Homebrew downloads |
+| `mise run -g fleet:deploy --host <alias>` | Push bootstrap config over Plane 1 OpenSSH (`--host` works ad hoc; `--tag`/`--all` require `[bootstrap.remote.hosts]`) |

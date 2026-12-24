@@ -1,0 +1,6 @@
+.DS_Store
+._*
+.direnv/
+miserc.local.toml
+config.local.toml
+fnox.local.toml

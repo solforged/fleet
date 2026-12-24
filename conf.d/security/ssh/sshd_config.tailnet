@@ -1,0 +1,21 @@
+# Plane 1: Tailnet-only OpenSSH daemon configuration for macOS.
+# Leave macOS Remote Login OFF (its launchd socket listens on all interfaces).
+# Published to tailnet TCP 22 via `tailscale serve --bg --tcp=22 tcp://127.0.0.1:22022`.
+
+Port 22022
+ListenAddress 127.0.0.1
+PidFile none
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers admin
+AllowTcpForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+GatewayPorts no
+PermitTunnel no
+DisableForwarding yes
+AuthorizedKeysFile none
+AuthorizedKeysCommand /bin/cat /etc/fleet/tailnet-ssh-authorized-keys
+AuthorizedKeysCommandUser _sshd

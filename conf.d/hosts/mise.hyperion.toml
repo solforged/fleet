@@ -1,0 +1,8 @@
+# hyperion — primary Apple Silicon workstation (controller).
+# Active traits (miserc.toml):
+#   controller, workstation, macos-desktop, tailnet-sshd, personal, agents, gaming, hyperion
+
+[bootstrap.packages]
+"brew-cask:calibre" = { os = "macos" }
+"brew-cask:iina" = { os = "macos" }
+"brew-cask:tinycast" = { os = "macos" }

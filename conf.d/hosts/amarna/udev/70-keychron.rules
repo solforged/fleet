@@ -1,0 +1,4 @@
+# Allow active desktop users WebHID / WebUSB access to Keychron keyboards (Vendor ID 3434).
+# Numbered below 73 so systemd's 73-seat-late.rules applies TAG+="uaccess".
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="3434", MODE="0660", TAG+="uaccess"

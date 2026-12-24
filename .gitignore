@@ -1,0 +1,26 @@
+# Machine-local untracked mise overrides
+miserc.local.toml
+config.local.toml
+config.*.local.toml
+conf.d/*.local.toml
+
+# Machine-local fnox overrides and `fnox sync` offline caches
+fnox.local.toml
+fnox.*.local.toml
+
+# Private keys and plaintext secret safety net
+*.age.txt
+age.txt
+age-se.txt
+age-yubikey.txt
+.env
+.env.*
+!.env.example
+
+# OS and editor artifacts
+.DS_Store
+._*
+*.swp
+*.swo
+*~
+.direnv/

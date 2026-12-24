@@ -1,0 +1,4 @@
+# Terminal emulator preference order for xdg-terminal-exec on amarna.
+# First found and valid terminal wins; Ghostty remains as fallback.
+so.stencil.tern.desktop
+com.mitchellh.ghostty.desktop

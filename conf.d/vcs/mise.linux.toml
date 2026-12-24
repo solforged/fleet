@@ -1,0 +1,4 @@
+# Linux SSH signing (`auto_env`: `linux`).
+
+[dotfiles]
+"~/.config/git/platform.conf" = { source = "git/platform-linux.conf", mode = "symlink" }

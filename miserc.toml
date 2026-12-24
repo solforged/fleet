@@ -1,0 +1,17 @@
+# Early-load mise discovery settings (evaluated before config.toml).
+# Per-machine host selection lives in gitignored `miserc.local.toml`
+# (see `miserc.local.toml.example`).
+
+# Automatically activates: unix -> {os} -> {os}-{arch} -> {distro-family} -> wsl.
+auto_env = true
+
+# Filter single-file conf.d/<prefix>.<env>.toml fragments by active environments.
+env_conf_d = true
+
+# Flat host-to-trait bundles. Host name is last so `conf.d/hosts/mise.<host>.toml`
+# (and any optional root `config.<host>.toml` override) evaluates after all traits.
+[env_sets]
+hyperion = ["controller", "workstation", "macos-desktop", "tailnet-sshd", "personal", "agents", "gaming", "hyperion"]
+amarna = ["controller", "workstation", "tailnet-sshd", "personal", "agents", "gaming", "omarchy", "amarna"]
+aster = ["workstation", "macos-desktop", "personal", "agents", "aster"]
+sigil = ["headless", "tailnet-sshd", "personal", "agents", "auto-pull", "sigil"]

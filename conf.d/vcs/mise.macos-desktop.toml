@@ -1,0 +1,5 @@
+# macOS workstation SSH signing (`macos-desktop` trait: `hyperion`, `aster`).
+
+[dotfiles]
+"~/.config/git/platform.conf" = { source = "git/platform-macos.conf", mode = "symlink" }
+"~/.config/jj/config.toml/macos-op-sign" = { source = "jj/op-sign-macos.toml", merge = true, format = "toml" }

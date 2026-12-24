@@ -1,0 +1,5 @@
+# Linux Tern settings (`auto_env`: `linux`).
+
+[dotfiles]
+"~/.config/tern/settings.json/defaults" = { source = "tern/defaults.json", merge = "missing", format = "json" }
+"~/.config/tern/settings.json/fleet" = { source = "tern/settings.json", merge = true, format = "json" }

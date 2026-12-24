@@ -1,0 +1,35 @@
+# Starter yt-dlp configuration.
+# Paired with deno and ffmpeg so YouTube EJS and metadata/thumbnail embedding
+# work out of the box.
+
+# Portable filenames across APFS and SMB mounts
+-o "%(title).200B [%(id)s].%(ext)s"
+--windows-filenames
+
+# Merge separate video/audio streams into MKV without forcing video on `-x` runs
+--merge-output-format mkv
+
+# Embed metadata, chapters, JPEG thumbnails, and non-auto English subtitles
+--embed-metadata
+--embed-chapters
+--embed-thumbnail
+--convert-thumbnails jpg
+--write-subs
+--sub-langs "en.*,en,-live_chat"
+--embed-subs
+
+# Mark SponsorBlock segments as chapters without re-encoding or cutting
+--sponsorblock-mark all
+
+# Network reliability
+--concurrent-fragments 4
+--retries 5
+--fragment-retries 5
+--continue
+--no-overwrites
+--no-mtime
+
+# Useful per-run overrides:
+#   Audio for beets:  yt-dlp -x --audio-format flac --no-write-subs <url>
+#   Browser cookies:  yt-dlp --cookies-from-browser brave <url>
+#   Track downloads:  yt-dlp --download-archive ~/.local/state/yt-dlp/archive.txt <url>

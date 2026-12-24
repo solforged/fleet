@@ -1,0 +1,24 @@
+# Plane 1 inbound OpenSSH (`tailnet-sshd` trait: `hyperion`, `amarna`, `sigil`).
+# Leaf laptop `aster` omits this trait entirely so Plane 1 sshd is never configured there.
+
+# Root-owned Plane 1 authorized keys (`Fleet SSH` + two `verify-required` YubiKey
+# 5C Nano break-glass keys; NEVER includes `neos`).
+[bootstrap.files."/etc/fleet/tailnet-ssh-authorized-keys"]
+source = "ssh/tailnet-authorized-keys"
+owner = "root"
+mode = "0644"
+
+# macOS loopback-only OpenSSH daemon behind `tailscale serve --tcp=22`.
+# Leave macOS Remote Login OFF so sshd never binds to LAN/public interfaces.
+[bootstrap.files."/etc/fleet/sshd_config.tailnet"]
+os = "macos"
+source = "ssh/sshd_config.tailnet"
+owner = "root"
+group = "wheel"
+mode = "0644"
+
+[bootstrap.macos.launchd.daemons.tailnet-sshd]
+program = "/usr/sbin/sshd"
+args = ["-D", "-f", "/etc/fleet/sshd_config.tailnet"]
+run_at_load = true
+keep_alive = true

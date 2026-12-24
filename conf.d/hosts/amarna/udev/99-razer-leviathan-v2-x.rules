@@ -1,0 +1,3 @@
+# Pin Razer Leviathan V2 X (1532:054a) ALSA hardware PCM controls to 100% unmuted
+# after 90-alsa-restore.rules runs so PipeWire's soft-mixer owns full-range volume.
+ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="054a", RUN+="/usr/bin/amixer -c %n -q set PCM,0 100%% unmute", RUN+="/usr/bin/amixer -c %n -q set PCM,1 100%%"

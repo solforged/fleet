@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#MISE description="Preview host configuration drift and pending tool updates (read-only)"
+#USAGE flag "--json" help="Emit machine-readable JSON plan output"
+#USAGE flag "--detailed-exitcode" help="Return exit code 2 when bootstrap changes are pending"
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
+if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
+  export MISE_CONFIG_DIR="$repo_root"
+fi
+
+json_out="${usage_json:-false}"
+detailed_exit="${usage_detailed_exitcode:-false}"
+
+plan_args=(bootstrap plan)
+if [[ "$json_out" == "true" ]]; then
+  plan_args+=(--json)
+fi
+if [[ "$detailed_exit" == "true" ]]; then
+  plan_args+=(--detailed-exitcode)
+fi
+
+status=0
+mise "${plan_args[@]}" || status=$?
+
+if [[ "$json_out" != "true" ]]; then
+  printf '\n--- Global tool drift (mise outdated --global) ---\n'
+  mise outdated --global || true
+fi
+
+exit "$status"

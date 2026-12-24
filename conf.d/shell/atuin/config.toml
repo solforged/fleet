@@ -1,0 +1,4 @@
+# Shared Atuin history search configuration.
+style = "compact"
+inline_height = 20
+search_mode = "fuzzy"

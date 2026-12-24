@@ -1,0 +1,89 @@
+# Shared Git configuration (~/.config/git/config).
+# Platform-specific SSH signing binary lives in ~/.config/git/platform.conf,
+# and host-local overrides live in ~/.config/git/local.conf.
+
+[user]
+	name = solforged
+	email = sol@sowilo.io
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKR+HVQzXvcBYVQfQw+OCY4dwalWIZKpu+n9mxn949we
+
+[init]
+	defaultBranch = main
+
+[core]
+	pager = delta
+	excludesFile = ~/.config/git/ignore
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = ansi
+
+[pull]
+	rebase = true
+
+[rebase]
+	autoStash = true
+	autoSquash = true
+	updateRefs = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[push]
+	autoSetupRemote = true
+
+[column]
+	ui = auto
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = true
+
+[rerere]
+	enabled = true
+	autoUpdate = true
+
+[commit]
+	verbose = true
+	# Keep local commits unsigned so AI agents never trip biometric prompts.
+	gpgsign = false
+
+[tag]
+	gpgsign = false
+	sort = version:refname
+
+[branch]
+	sort = -committerdate
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	allowedSignersFile = ~/.config/git/allowed_signers
+
+[alias]
+	# Sign outgoing commits in one tap, then push; arguments pass to git push.
+	sign = !~/.local/bin/fleet-git-sign
+	sp = !git sign && git push
+
+# Config-based hook (Git 2.54+) runs alongside each repository's own hooks
+# (including hk), unlike core.hooksPath which disables .git/hooks.
+[hook "fleet-pre-push"]
+	event = pre-push
+	command = ~/.local/bin/fleet-git-pre-push
+
+[include]
+	path = ~/.config/git/platform.conf
+
+[include]
+	path = ~/.config/git/local.conf

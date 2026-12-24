@@ -1,0 +1,22 @@
+# Shared Lazygit configuration using delta and 16-color ANSI styling.
+git:
+  pagers:
+    - colorArg: always
+      pager: delta --paging=never
+
+gui:
+  theme:
+    activeBorderColor:
+      - cyan
+      - bold
+    inactiveBorderColor:
+      - default
+    searchingActiveBorderColor:
+      - yellow
+      - bold
+    optionsTextColor:
+      - blue
+    unstagedChangesColor:
+      - red
+    defaultFgColor:
+      - default

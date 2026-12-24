@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Publish the loopback tailnet sshd on tailnet TCP 22 with `tailscale serve`.
+# Intended for headless Macs (sigil) via dev.mise.tailnet-ssh-publish LaunchDaemon.
+set -euo pipefail
+
+LISTEN_PORT="${LISTEN_PORT:-22022}"
+
+if [ ! -f /etc/ssh/ssh_host_ed25519_key ]; then
+  /usr/bin/ssh-keygen -A >/dev/null
+fi
+
+ts=""
+for candidate in \
+  /opt/homebrew/bin/tailscale \
+  /usr/local/bin/tailscale \
+  /Applications/Tailscale.app/Contents/MacOS/Tailscale; do
+  if [ -x "$candidate" ]; then
+    ts="$candidate"
+    break
+  fi
+done
+if [ -z "$ts" ]; then
+  ts="$(command -v tailscale 2>/dev/null || true)"
+fi
+if [ -z "$ts" ]; then
+  echo "tailnet-ssh: tailscale CLI not found; skipping serve setup" >&2
+  exit 0
+fi
+
+state=""
+for _ in $(seq 1 30); do
+  state="$("$ts" status --json --peers=false 2>/dev/null | jq -r '.BackendState // empty' || true)"
+  case "$state" in
+  Running) break ;;
+  Starting | NoState | "") sleep 1 ;;
+  *) break ;;
+  esac
+done
+
+if [ "$state" != "Running" ]; then
+  echo "tailnet-ssh: tailscaled state is ${state:-unavailable}; skipping serve setup" >&2
+  exit 0
+fi
+
+if "$ts" serve status --json 2>/dev/null | jq -e '.. | objects | select(.TCPForward? == "127.0.0.1:'"$LISTEN_PORT"'")' >/dev/null 2>&1; then
+  exit 0
+fi
+
+exec "$ts" serve --bg --yes --tcp=22 "tcp://127.0.0.1:$LISTEN_PORT"

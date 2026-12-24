@@ -1,0 +1,234 @@
+#!/usr/bin/env bash
+# Verified fast-forward signed pull and reconciliation for headless hosts (sigil).
+# Fails closed unless allowed_signers has at least one authorized key, the target
+# commit is a strict fast-forward from last-applied-rev, and its SSH signature
+# verifies as strictly trusted ('G').
+#
+# Runs as the primary user (not root) via the `dev.mise.signed-pull` LaunchDaemon
+# (`user = "admin"`, `group = "staff"`) so it starts at boot without a GUI login
+# while keeping Homebrew and user-scoped `mise` installs non-root.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: signed-pull [options]
+
+Options:
+  --repo <url>              Git repository URL (or FLEET_SIGNED_PULL_REPO)
+  --branch <name>           Git branch to track (default: main)
+  --repo-dir <dir>          Local managed checkout directory (default: ~/.config/mise)
+  --state-dir <dir>         Directory for lock and last-applied-rev
+                            (default: ~/.local/state/fleet/signed-pull)
+  --allowed-signers <file>  Pinned OpenSSH allowed_signers file
+                            (default: ~/.config/git/allowed_signers)
+  --mise <bin>              Path to mise binary (default: mise on PATH)
+  --check-only              Fetch and verify signature/fast-forward without applying
+  --dry-run                 Fetch, verify, and print planned actions without applying
+  --force                   Apply even when already at the target commit
+  -h, --help                Show this help message
+EOF
+}
+
+die() {
+  printf 'signed-pull: error: %s\n' "$*" >&2
+  exit 1
+}
+
+repo_url="${FLEET_SIGNED_PULL_REPO:-https://github.com/solforged/dotfiles.git}"
+branch="${FLEET_SIGNED_PULL_BRANCH:-main}"
+repo_dir="${FLEET_SIGNED_PULL_REPO_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}"
+state_dir="${FLEET_SIGNED_PULL_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/fleet/signed-pull}"
+allowed_signers="${FLEET_SIGNED_PULL_ALLOWED_SIGNERS:-${XDG_CONFIG_HOME:-$HOME/.config}/git/allowed_signers}"
+mise_bin="${FLEET_SIGNED_PULL_MISE:-mise}"
+mode="apply"
+force=0
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+  --repo)
+    shift
+    [ "$#" -gt 0 ] || die "--repo requires a value"
+    repo_url="$1"
+    ;;
+  --branch)
+    shift
+    [ "$#" -gt 0 ] || die "--branch requires a value"
+    branch="$1"
+    ;;
+  --repo-dir)
+    shift
+    [ "$#" -gt 0 ] || die "--repo-dir requires a value"
+    repo_dir="$1"
+    ;;
+  --state-dir)
+    shift
+    [ "$#" -gt 0 ] || die "--state-dir requires a value"
+    state_dir="$1"
+    ;;
+  --allowed-signers)
+    shift
+    [ "$#" -gt 0 ] || die "--allowed-signers requires a value"
+    allowed_signers="$1"
+    ;;
+  --mise)
+    shift
+    [ "$#" -gt 0 ] || die "--mise requires a value"
+    mise_bin="$1"
+    ;;
+  --check-only)
+    mode="check-only"
+    ;;
+  --dry-run)
+    mode="dry-run"
+    ;;
+  --force)
+    force=1
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    die "unknown argument: $1"
+    ;;
+  esac
+  shift
+done
+
+[ -n "$repo_url" ] || die "missing --repo"
+[ -n "$branch" ] || die "missing --branch"
+[ -n "$repo_dir" ] || die "missing --repo-dir"
+[ -n "$state_dir" ] || die "missing --state-dir"
+[ -n "$allowed_signers" ] || die "missing --allowed-signers"
+
+if [ "$(id -u)" -eq 0 ]; then
+  die "refusing to run as root (Homebrew and user mise state require the primary user)"
+fi
+
+# Fail closed: never fetch or apply without at least one authorized signing key.
+if [ ! -r "$allowed_signers" ] || ! grep -Eq '^[[:space:]]*[^#[:space:]]' "$allowed_signers"; then
+  die "allowed_signers file is missing or contains no authorized keys: $allowed_signers"
+fi
+
+# Resolve mise binary before mutating anything.
+if ! command -v "$mise_bin" >/dev/null 2>&1; then
+  die "mise binary not found: $mise_bin"
+fi
+
+mkdir -p "$state_dir"
+lock_dir="$state_dir/lock"
+lock_pid_file="$lock_dir/pid"
+
+acquire_lock() {
+  if mkdir "$lock_dir" 2>/dev/null; then
+    printf '%s\n' "$$" >"$lock_pid_file"
+    return 0
+  fi
+  if [ -r "$lock_pid_file" ]; then
+    holder_pid="$(tr -d '[:space:]' <"$lock_pid_file")"
+    case "$holder_pid" in
+    '' | *[!0-9]*) ;;
+    *)
+      if kill -0 "$holder_pid" 2>/dev/null; then
+        die "another update run (pid $holder_pid) holds $lock_dir"
+      fi
+      ;;
+    esac
+    rm -rf "$lock_dir"
+    if mkdir "$lock_dir" 2>/dev/null; then
+      printf '%s\n' "$$" >"$lock_pid_file"
+      return 0
+    fi
+  fi
+  die "another update run holds $lock_dir"
+}
+
+release_lock() {
+  if [ -r "$lock_pid_file" ] && [ "$(tr -d '[:space:]' <"$lock_pid_file")" = "$$" ]; then
+    rm -rf "$lock_dir"
+  fi
+}
+
+acquire_lock
+trap release_lock EXIT INT TERM
+
+# Pin allowed_signers to a temp copy outside the checkout so an untrusted fetch
+# can never swap the trust anchor mid-run.
+pinned_signers="$(mktemp "${state_dir}/allowed-signers.XXXXXX")"
+cp "$allowed_signers" "$pinned_signers"
+trap 'rm -f "$pinned_signers"; release_lock' EXIT INT TERM
+
+last_rev_file="$state_dir/last-applied-rev"
+
+git_safe() {
+  git -c core.hooksPath=/dev/null "$@"
+}
+
+if [ ! -d "$repo_dir/.git" ]; then
+  if [ -e "$repo_dir" ]; then
+    die "repo-dir exists but is not a git checkout: $repo_dir"
+  fi
+  mkdir -p "$(dirname "$repo_dir")"
+  git_safe clone --branch "$branch" --single-branch --quiet "$repo_url" "$repo_dir"
+else
+  git_safe -C "$repo_dir" remote set-url origin "$repo_url"
+  git_safe -C "$repo_dir" fetch --prune --quiet origin "$branch"
+fi
+
+target_rev="$(git_safe -C "$repo_dir" rev-parse --verify "refs/remotes/origin/${branch}^{commit}")"
+
+if [ -s "$last_rev_file" ]; then
+  last_rev="$(tr -d '[:space:]' <"$last_rev_file")"
+  if [ "$target_rev" = "$last_rev" ] && [ "$force" -eq 0 ]; then
+    printf 'signed-pull: up to date at %s\n' "$target_rev"
+    exit 0
+  fi
+  if ! git_safe -C "$repo_dir" merge-base --is-ancestor "$last_rev" "$target_rev"; then
+    die "refusing non-fast-forward update from $last_rev to $target_rev"
+  fi
+fi
+
+# Verify cryptographic SSH signature against the pinned allowed_signers file.
+if ! git_safe -C "$repo_dir" \
+  -c gpg.format=ssh \
+  -c "gpg.ssh.allowedSignersFile=$pinned_signers" \
+  verify-commit "$target_rev" >/dev/null 2>&1; then
+  die "commit $target_rev failed SSH signature verification"
+fi
+
+sig_status="$(
+  git_safe -C "$repo_dir" \
+    -c gpg.format=ssh \
+    -c "gpg.ssh.allowedSignersFile=$pinned_signers" \
+    show -s --format='%G?' "$target_rev"
+)"
+if [ "$sig_status" != "G" ]; then
+  die "commit $target_rev signature status is '${sig_status}' (expected 'G')"
+fi
+
+case "$mode" in
+check-only)
+  printf 'signed-pull: verified %s (check-only)\n' "$target_rev"
+  exit 0
+  ;;
+dry-run)
+  printf 'signed-pull: verified %s; would fast-forward %s and run mise bootstrap + mise install --locked\n' "$target_rev" "$repo_dir"
+  exit 0
+  ;;
+esac
+
+# Preserve host-local untracked config files when fast-forwarding the live repo.
+git_safe -C "$repo_dir" checkout --quiet -B "$branch" "$target_rev"
+git_safe -C "$repo_dir" reset --quiet --hard "$target_rev"
+git_safe -C "$repo_dir" clean -fd --quiet \
+  -e miserc.local.toml \
+  -e config.local.toml \
+  -e fnox.local.toml
+
+"$mise_bin" -C "$repo_dir" bootstrap --yes
+"$mise_bin" -C "$repo_dir" install --locked
+
+tmp_rev="$(mktemp "${state_dir}/last-applied-rev.XXXXXX")"
+printf '%s\n' "$target_rev" >"$tmp_rev"
+mv "$tmp_rev" "$last_rev_file"
+printf 'signed-pull: activated %s in %s\n' "$target_rev" "$repo_dir"

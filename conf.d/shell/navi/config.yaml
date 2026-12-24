@@ -1,0 +1,17 @@
+# Navi interactive cheatsheet configuration using fzf and 16-color ANSI styling.
+
+finder:
+  command: fzf
+  overrides: "--height 60% --layout=reverse --border=rounded"
+
+style:
+  tag:
+    color: cyan
+    width_percentage: 24
+    min_width: 18
+  comment:
+    color: blue
+    width_percentage: 44
+    min_width: 36
+  snippet:
+    color: white

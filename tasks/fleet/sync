@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+#MISE description="Day-2 idempotent sync: pull repo, dispatch OS update, reconcile bootstrap and locked tools"
+#USAGE flag "--no-pull" help="Skip git pull --ff-only on the fleet repository"
+#USAGE flag "--no-os" help="Skip OS-level package updates (omarchy update / brew upgrade)"
+#USAGE flag "--sync-fnox" help="Refresh encrypted fnox.local.toml offline cache via fnox sync"
+#USAGE flag "--fnox-provider <provider>" help="Encryption provider for fnox sync (required if default_provider is unset)"
+#USAGE flag "--dry-run" help="Preview reconciliation steps without mutating the host"
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
+if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
+  export MISE_CONFIG_DIR="$repo_root"
+fi
+
+no_pull="${usage_no_pull:-false}"
+no_os="${usage_no_os:-false}"
+sync_fnox="${usage_sync_fnox:-false}"
+fnox_provider="${usage_fnox_provider:-}"
+dry_run="${usage_dry_run:-false}"
+
+is_omarchy=false
+if [[ -d /usr/share/omarchy ]] && command -v omarchy >/dev/null 2>&1; then
+  is_omarchy=true
+fi
+
+# 1. Fast-forward fleet repo checkout when clean and tracking a remote.
+if [[ "$no_pull" != "true" ]] && git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+  if [[ "$dry_run" == "true" ]]; then
+    printf '[dry-run] Would run: git pull --ff-only\n'
+  else
+    git pull --ff-only
+  fi
+fi
+
+# 2. Dispatch platform-appropriate OS updates (NEVER raw `pacman -Syu` on Omarchy).
+if [[ "$no_os" != "true" ]]; then
+  if [[ "$is_omarchy" == "true" ]]; then
+    if [[ "$dry_run" == "true" ]]; then
+      printf '[dry-run] Would run: omarchy update (followed by mise install --locked)\n'
+    else
+      omarchy update
+    fi
+  elif [[ "$(uname -s)" == "Darwin" ]] && command -v brew >/dev/null 2>&1; then
+    if [[ "$dry_run" == "true" ]]; then
+      printf '[dry-run] Would run: brew update && brew outdated\n'
+      brew outdated || true
+    else
+      brew update
+      brew upgrade
+    fi
+  else
+    printf 'Skipping OS update: no Omarchy or Homebrew updater detected on this host.\n'
+  fi
+fi
+
+# 3. Reconcile declarative machine state (packages, files, services, dotfiles, settings).
+if [[ "$dry_run" == "true" ]]; then
+  mise bootstrap plan
+else
+  mise bootstrap --yes
+fi
+
+# 4. Re-assert locked global tools (critical after Omarchy's `MISE_MINIMUM_RELEASE_AGE=0 mise up`).
+if [[ -f "${repo_root}/mise.lock" ]]; then
+  if [[ "$dry_run" == "true" ]]; then
+    printf '[dry-run] Would run: mise install --locked --include-task-tools\n'
+  else
+    mise install --locked --include-task-tools
+  fi
+else
+  printf 'Note: mise.lock not present yet; run `mise run -g fleet:lock` to generate multi-platform locks.\n'
+fi
+
+# 5. Optionally refresh encrypted offline fnox cache.
+if [[ "$sync_fnox" == "true" || -f "${repo_root}/fnox.local.toml" ]] && command -v fnox >/dev/null 2>&1; then
+  fnox_sync_args=(sync --local-file)
+  if [[ -n "$fnox_provider" ]]; then
+    fnox_sync_args+=(--provider "$fnox_provider")
+  fi
+  if [[ "$dry_run" == "true" ]]; then
+    fnox_sync_args+=(--dry-run)
+  else
+    fnox_sync_args+=(--force)
+  fi
+  fnox "${fnox_sync_args[@]}"
+fi

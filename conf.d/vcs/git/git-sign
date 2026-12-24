@@ -1,0 +1,116 @@
+#!/bin/sh
+# Sign outgoing unsigned commits on the current branch before pushing.
+# Relies on the configured SSH signer (e.g. 1Password SSH Agent).
+# Usage: git sign [--root | <base-ref>]
+set -eu
+
+GIT="${GIT:-git}"
+
+usage() {
+  cat <<'EOF'
+Usage: git sign [--root | <base-ref>]
+
+Signs unsigned or untrusted outgoing commits on the current branch using your
+configured SSH signing key, skipping any already-signed prefix commits.
+
+  (no args)   Sign outgoing commits since the upstream tracking branch (@{u}),
+              or, without one, commits not yet on any remote.
+  <base-ref>  Sign outgoing commits in <base-ref>..HEAD.
+  --root      Sign from the oldest unsigned commit back to the root commit.
+EOF
+}
+
+die() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+is_unsigned() {
+  status="$("$GIT" log -1 --format='%G?' "$1")"
+  case "$status" in
+  G) return 1 ;;
+  *) return 0 ;;
+  esac
+}
+
+sign_from_commit() {
+  commit="$1"
+  if parent="$("$GIT" rev-parse --verify --quiet "${commit}^" 2>/dev/null)"; then
+    "$GIT" rebase --rebase-merges --exec 'git commit --amend --no-edit -S' "$parent"
+  else
+    "$GIT" rebase --rebase-merges --root --exec 'git commit --amend --no-edit -S'
+  fi
+}
+
+main() {
+  mode="upstream"
+  base=""
+
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+    --root)
+      mode="root"
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    -*)
+      printf 'error: unknown option: %s\n\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      [ -z "$base" ] || die "expected at most one base ref"
+      mode="base"
+      base="$1"
+      ;;
+    esac
+    shift
+  done
+
+  "$GIT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || die "not inside a git repository"
+  if ! "$GIT" rev-parse --verify --quiet HEAD >/dev/null 2>&1; then
+    printf 'ok: no commits to sign\n'
+    exit 0
+  fi
+
+  case "$mode" in
+  root)
+    commits="$("$GIT" rev-list --reverse HEAD)"
+    ;;
+  base)
+    "$GIT" rev-parse --verify --quiet "$base" >/dev/null 2>&1 || die "unknown base ref: $base"
+    commits="$("$GIT" rev-list --reverse "${base}..HEAD")"
+    ;;
+  upstream)
+    if "$GIT" rev-parse --verify --quiet '@{u}' >/dev/null 2>&1; then
+      commits="$("$GIT" rev-list --reverse '@{u}..HEAD')"
+    else
+      commits="$("$GIT" rev-list --reverse HEAD --not --remotes)"
+    fi
+    ;;
+  esac
+
+  oldest_unsigned=""
+  if [ -n "$commits" ]; then
+    while IFS= read -r commit; do
+      if is_unsigned "$commit"; then
+        oldest_unsigned="$commit"
+        break
+      fi
+    done <<EOF
+$commits
+EOF
+  fi
+
+  if [ -z "$oldest_unsigned" ]; then
+    printf 'ok: all commits in range are already signed\n'
+    exit 0
+  fi
+
+  printf 'Signing commits starting at %s...\n' "$("$GIT" rev-parse --short "$oldest_unsigned")"
+  sign_from_commit "$oldest_unsigned"
+}
+
+main "$@"

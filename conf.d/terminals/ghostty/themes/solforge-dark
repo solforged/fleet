@@ -1,0 +1,22 @@
+# solforge-dark — rendered from solforge-theme/palettes/solforge-dark.toml
+background = 130807
+foreground = ece1ce
+cursor-color = dfb15a
+selection-background = 441c16
+selection-foreground = ece1ce
+palette = 0=#080302
+palette = 1=#ea6b65
+palette = 2=#82b67a
+palette = 3=#dfb15a
+palette = 4=#7f9ce0
+palette = 5=#c484bf
+palette = 6=#5db3ae
+palette = 7=#f5ede0
+palette = 8=#a68979
+palette = 9=#f6938d
+palette = 10=#a4d19c
+palette = 11=#f2d28b
+palette = 12=#a3b9ee
+palette = 13=#daa3d6
+palette = 14=#87cfc9
+palette = 15=#faf3e4

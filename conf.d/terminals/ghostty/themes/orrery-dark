@@ -1,0 +1,22 @@
+# orrery-dark — rendered from solforge-theme/palettes/orrery-dark.toml
+background = 0e121a
+foreground = e6e1d6
+cursor-color = d8aa55
+selection-background = 1f2c43
+selection-foreground = e6e1d6
+palette = 0=#06080c
+palette = 1=#e77176
+palette = 2=#6eb88e
+palette = 3=#d8aa55
+palette = 4=#7f9de0
+palette = 5=#b590dc
+palette = 6=#6eb5c6
+palette = 7=#f0ece3
+palette = 8=#8e97a8
+palette = 9=#f4989c
+palette = 10=#94d2ae
+palette = 11=#eecc88
+palette = 12=#a4bcf0
+palette = 13=#cfb2ec
+palette = 14=#93cfd9
+palette = 15=#f7f4ed

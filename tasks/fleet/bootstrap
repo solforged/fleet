@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#MISE description="Bootstrap the current host from this fleet repository"
+#USAGE flag "--host <host>" help="Write miserc.local.toml for this host profile before bootstrapping" {
+#USAGE   choices "hyperion" "amarna" "aster" "sigil"
+#USAGE }
+#USAGE flag "--with-fnox" help="Wrap mise bootstrap in fnox exec to inject secret-backed resources"
+#USAGE flag "--dry-run" help="Preview bootstrap changes without mutating host state"
+#USAGE flag "-y --yes" help="Skip interactive confirmation prompts"
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$repo_root"
+
+default_mise_config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/mise"
+if [[ -z "${MISE_CONFIG_DIR:-}" && "$repo_root" != "$default_mise_config_dir" ]]; then
+  export MISE_CONFIG_DIR="$repo_root"
+fi
+
+host_profile="${usage_host:-}"
+dry_run="${usage_dry_run:-false}"
+with_fnox="${usage_with_fnox:-false}"
+assume_yes="${usage_yes:-false}"
+
+if [[ -n "$host_profile" ]]; then
+  if [[ "$dry_run" == "true" ]]; then
+    printf '[dry-run] Would write %s/miserc.local.toml with env = ["%s"]\n' "$repo_root" "$host_profile"
+  else
+    printf 'env = ["%s"]\n' "$host_profile" >"${repo_root}/miserc.local.toml"
+    printf 'Selected host profile "%s" in miserc.local.toml\n' "$host_profile"
+  fi
+elif [[ ! -f "${repo_root}/miserc.local.toml" && -z "${MISE_ENV:-}" ]]; then
+  printf 'error: no miserc.local.toml found and MISE_ENV is unset.\n' >&2
+  printf 'Pass --host <hyperion|amarna|aster|sigil> or copy miserc.local.toml.example -> miserc.local.toml.\n' >&2
+  exit 1
+fi
+
+bootstrap_args=(bootstrap)
+if [[ "$dry_run" == "true" ]]; then
+  bootstrap_args+=(--dry-run)
+fi
+if [[ "$assume_yes" == "true" ]]; then
+  bootstrap_args+=(--yes)
+fi
+if [[ -n "$host_profile" ]]; then
+  bootstrap_args=(-E "$host_profile" "${bootstrap_args[@]}")
+fi
+
+if [[ "$with_fnox" == "true" ]]; then
+  fnox exec -- mise "${bootstrap_args[@]}"
+else
+  mise "${bootstrap_args[@]}"
+fi
+
+if [[ "$dry_run" != "true" && -f "${repo_root}/mise.lock" ]]; then
+  lock_args=(install --locked --include-task-tools)
+  if [[ -n "$host_profile" ]]; then
+    lock_args=(-E "$host_profile" "${lock_args[@]}")
+  fi
+  mise "${lock_args[@]}"
+fi

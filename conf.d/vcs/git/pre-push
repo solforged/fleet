@@ -1,0 +1,94 @@
+#!/bin/sh
+# Block git push if outgoing commits leak secrets, or lack strictly trusted
+# signatures in `solforged/dotfiles` (or any repo with
+# `git config fleet.requireSignedPush true`).
+# Bypass intentionally with: git push --no-verify
+set -eu
+
+GITLEAKS="${GITLEAKS:-gitleaks}"
+remote_name="$1"
+remote_url="${2:-}"
+unsigned=""
+leaked=0
+
+is_zero_sha() {
+  case "$1" in
+  '' | *[!0]*) return 1 ;;
+  *) return 0 ;;
+  esac
+}
+
+require_signed_push() {
+  configured="$(git config --bool --get fleet.requireSignedPush 2>/dev/null || true)"
+  case "$configured" in
+  true) return 0 ;;
+  false) return 1 ;;
+  esac
+
+  # solforged/dotfiles deploys signed commits unattended on sigil via signed-pull.
+  trimmed="${remote_url%/}"
+  case "${trimmed%.git}" in
+  */solforged/dotfiles | *:solforged/dotfiles)
+    return 0
+    ;;
+  *) return 1 ;;
+  esac
+}
+
+enforce_signatures=0
+if require_signed_push; then
+  enforce_signatures=1
+fi
+
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  is_zero_sha "$local_sha" && continue
+
+  if is_zero_sha "$remote_sha"; then
+    range="$(git rev-list "$local_sha" --not --remotes="$remote_name")"
+    log_opts="${local_sha} --not --remotes=${remote_name}"
+  else
+    range="$(git rev-list "${remote_sha}..${local_sha}")"
+    log_opts="${remote_sha}..${local_sha}"
+  fi
+
+  [ -n "$range" ] || continue
+
+  if [ "$enforce_signatures" -eq 1 ]; then
+    while IFS= read -r commit; do
+      status="$(git log -1 --format='%G?' "$commit")"
+      case "$status" in
+      G) ;;
+      *)
+        line="$(git log -1 --format='  %h %s (sig=%G?)' "$commit")"
+        unsigned="${unsigned}${line}
+"
+        ;;
+      esac
+    done <<EOF
+$range
+EOF
+  fi
+
+  if command -v "$GITLEAKS" >/dev/null 2>&1; then
+    if ! "$GITLEAKS" git --no-banner --redact --verbose --log-level=warn --log-opts="$log_opts"; then
+      leaked=1
+    fi
+  else
+    printf 'warning: gitleaks not on PATH; skipping secret scan\n' >&2
+  fi
+done
+
+if [ -n "$unsigned" ]; then
+  printf 'error: refusing to push unsigned or untrusted commits to %s:\n' "$remote_name" >&2
+  printf '%s' "$unsigned" >&2
+  printf '\nRun "git sign && git push" before pushing (or bypass with --no-verify).\n' >&2
+fi
+
+if [ "$leaked" -ne 0 ]; then
+  printf 'error: gitleaks detected potential secrets in outgoing commits to %s.\n' "$remote_name" >&2
+  printf 'Remove or rotate any leaked secrets (or bypass intentionally with --no-verify).\n' >&2
+fi
+
+if [ -n "$unsigned" ] || [ "$leaked" -ne 0 ]; then
+  exit 1
+fi

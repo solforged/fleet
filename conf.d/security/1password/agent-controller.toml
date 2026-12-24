@@ -1,0 +1,6 @@
+# 1Password SSH agent items exposed on controller workstations (hyperion, amarna).
+[[ssh-keys]]
+item = "GitHub"
+
+[[ssh-keys]]
+item = "Fleet SSH"

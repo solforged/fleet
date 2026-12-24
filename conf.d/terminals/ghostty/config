@@ -1,0 +1,49 @@
+# Shared Ghostty configuration (~/.config/ghostty/config).
+# Bundled Orrery and Solforge themes live in ~/.config/ghostty/themes/.
+
+# Typography (matches Tern defaults; ligatures disabled).
+font-family = Ioskeley Mono Term
+font-size = 12
+font-feature = -calt
+font-feature = -liga
+font-feature = -dlig
+
+# Default adaptive light/dark theme; overridden on Omarchy when active theme exists.
+theme = dark:orrery-dark,light:orrery-light
+
+# Window
+window-theme = ghostty
+window-padding-x = 14
+window-padding-y = 14
+confirm-close-surface = false
+resize-overlay = never
+
+# Cursor styling
+cursor-style = block
+cursor-style-blink = false
+
+# Shell integration features must be passed together.
+shell-integration-features = no-cursor,ssh-env
+
+# Keyboard bindings
+keybind = shift+insert=paste_from_clipboard
+keybind = control+insert=copy_to_clipboard
+# Send Shift+Enter and Alt+Shift+Enter as CSI-u so TUIs and agents distinguish them.
+keybind = shift+enter=csi:13;2u
+keybind = alt+shift+enter=csi:13;4u
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
+
+# Slow down mouse scrolling slightly and lift low-contrast text to 4.5:1.
+mouse-scroll-multiplier = 0.95
+minimum-contrast = 4.5
+
+# Cross-OS optional overrides (`?` makes missing files a clean no-op):
+# - Omarchy active theme fragment (Linux/Omarchy)
+# - Host-specific settings (e.g., amarna 4K font-size = 10 & GTK/Hyprland tuning)
+# - Untracked local overrides
+config-file = ?~/.local/state/omarchy/current/theme/ghostty.conf
+config-file = ?~/.config/ghostty/host.conf
+config-file = ?~/.config/ghostty/local.conf

@@ -1,0 +1,27 @@
+# sigil — always-on headless Mac Studio (leaf server).
+# Active traits (miserc.toml):
+#   headless, tailnet-sshd, personal, agents, auto-pull, sigil
+#
+# Headless leaf isolation (additive by trait omission):
+# - Omits `controller` (zero outbound fleet SSH aliases) and `macos-desktop`
+#   (no GUI casks, Dock apps, `skhd`, or `capslock-f13`).
+# - 1Password CLI only (no desktop app or SSH agent).
+# - Auto-publishes loopback tailnet-sshd (127.0.0.1:22022) on tailnet TCP 22.
+# - Runs unattended signed-pull every 30 min via `conf.d/security/mise.auto-pull.toml`.
+
+[bootstrap.ssh.config."*"]
+identities_only = true
+
+[bootstrap.files."/usr/local/bin/fleet-tailnet-ssh-publish"]
+source = "../os/macos/scripts/tailnet-ssh-publish"
+owner = "root"
+group = "wheel"
+mode = "0755"
+
+# Automatically publish loopback sshd on tailnet TCP 22 via `tailscale serve`.
+[bootstrap.macos.launchd.daemons.tailnet-ssh-publish]
+program = "/usr/local/bin/fleet-tailnet-ssh-publish"
+run_at_load = true
+start_interval = 300
+stdout_path = "/var/log/fleet-tailnet-ssh-publish.log"
+stderr_path = "/var/log/fleet-tailnet-ssh-publish.log"

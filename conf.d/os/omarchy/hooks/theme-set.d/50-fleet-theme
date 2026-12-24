@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Omarchy theme-set hook (deployed to ~/.config/omarchy/hooks/theme-set.d/).
+# Invoked by `omarchy theme set <theme>` with the active theme name as $1.
+set -euo pipefail
+
+theme_name="${1:-unknown}"
+state_theme_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme"
+
+# Ghostty reads ~/.local/state/omarchy/current/theme/ghostty.conf via optional include;
+# send SIGUSR2 so running Ghostty instances pick up the updated palette cleanly.
+if [[ -f "$state_theme_dir/ghostty.conf" ]] && command -v pkill >/dev/null 2>&1; then
+  pkill -USR2 -x ghostty 2>/dev/null || true
+fi
+
+# Extension seam: add extra palette reload commands (e.g., Tern or Neovim) here.
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send -t 2000 "Fleet theme hook" "Applied Omarchy theme: ${theme_name}" 2>/dev/null || true
+fi

@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#MISE description="Prune unused mise tool versions, caches, and package-manager bloat"
+#USAGE flag "--dry-run" help="Preview items that would be pruned without deleting anything"
+#USAGE flag "--aggressive" help="Also clear mise download caches and uv caches"
+
+set -euo pipefail
+
+dry_run="${usage_dry_run:-false}"
+aggressive="${usage_aggressive:-false}"
+
+report_size() {
+  local dir="$1"
+  if [[ -d "$dir" ]]; then
+    du -sh "$dir" 2>/dev/null || true
+  fi
+}
+
+printf '=== Current cache footprint ===\n'
+report_size "${XDG_DATA_HOME:-${HOME}/.local/share}/mise"
+report_size "${XDG_CACHE_HOME:-${HOME}/.cache}/mise"
+
+printf '\n=== Pruning unused mise versions ===\n'
+if [[ "$dry_run" == "true" ]]; then
+  mise prune --dry-run
+else
+  mise prune --yes
+fi
+
+if [[ "$aggressive" == "true" ]]; then
+  printf '\n=== Clearing download caches (--aggressive) ===\n'
+  if [[ "$dry_run" == "true" ]]; then
+    printf '[dry-run] Would run: mise cache clear\n'
+  else
+    mise cache clear
+  fi
+  if command -v uv >/dev/null 2>&1; then
+    if [[ "$dry_run" == "true" ]]; then
+      printf '[dry-run] Would run: uv cache prune\n'
+    else
+      uv cache prune
+    fi
+  fi
+fi
+
+if [[ "$(uname -s)" == "Darwin" ]] && command -v brew >/dev/null 2>&1; then
+  printf '\n=== Homebrew cleanup ===\n'
+  if [[ "$dry_run" == "true" ]]; then
+    brew cleanup -n
+  else
+    brew cleanup --prune=14
+  fi
+fi
+
+printf '\n=== Footprint after cleanup ===\n'
+report_size "${XDG_DATA_HOME:-${HOME}/.local/share}/mise"
+report_size "${XDG_CACHE_HOME:-${HOME}/.cache}/mise"

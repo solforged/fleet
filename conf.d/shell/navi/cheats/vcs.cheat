@@ -1,0 +1,80 @@
+% git, vcs
+
+# Sign outgoing commits with the configured SSH signing key
+git sign
+
+# Sign outgoing commits and push
+git sp
+
+# Create and switch to a new branch
+git switch -c <branch>
+
+# Switch to an existing branch
+git switch <existing_branch>
+
+# Interactive rebase with autosquash onto a base ref
+git rebase -i --autosquash <base_ref>
+
+# Create a fixup commit targeting a previous commit
+git commit --fixup=<commit>
+
+# Unstage a file while keeping working-tree edits
+git restore --staged <staged_file>
+
+# Search commit diffs for an added or removed string (pickaxe)
+git log -S '<needle>' --oneline -p
+
+# Show reflog to recover dropped or reset commits
+git reflog -n 25
+
+# Verify commit signatures on recent commits
+git log --show-signature -n <count>
+
+$ existing_branch: git branch --format='%(refname:short)' 2>/dev/null
+$ base_ref: printf 'main\norigin/main\nHEAD~5\n'
+$ commit: git log --oneline -n 30 2>/dev/null --- --column 1
+$ staged_file: git diff --cached --name-only 2>/dev/null
+
+% jj, vcs
+
+# Show Jujutsu revision log
+jj log
+
+# Describe the current working-copy change
+jj describe -m '<message>'
+
+# Squash working-copy changes into parent revision
+jj squash
+
+# Rebase current branch onto a destination revision
+jj rebase -b @ -d <dest_rev>
+
+# Move a bookmark to a revision and push to Git remote
+jj bookmark set <bookmark> -r <rev> && jj git push
+
+# Inspect operation log
+jj op log -n 20
+
+# Restore repository state to a prior operation
+jj op restore <op_id>
+
+$ dest_rev: printf 'main\ntrunk()\n'
+$ rev: printf '@\n@-\n'
+$ bookmark: jj bookmark list -T 'name ++ "\n"' 2>/dev/null
+$ op_id: jj op log --no-graph -n 20 -T 'id.short() ++ " " ++ description.first_line() ++ "\n"' 2>/dev/null --- --column 1
+
+% gh, github, vcs
+
+# Check out a pull request locally
+gh pr checkout <pr_number>
+
+# View pull request status and checks
+gh pr view --web
+
+# Create a pull request from the current branch
+gh pr create --fill
+
+# Watch the active GitHub Actions workflow run
+gh run watch
+
+$ pr_number: gh pr list --limit 20 --json number,title -q '.[] | "\(.number)\t\(.title)"' 2>/dev/null --- --column 1 --delimiter '\t'

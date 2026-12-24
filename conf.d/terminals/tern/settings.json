@@ -1,0 +1,11 @@
+{
+  "crash_reports": false,
+  "theme_dark": "orrery-dark",
+  "theme_light": "orrery-light",
+  "keybinds": {
+    "alt+h": "focus_pane:left",
+    "alt+j": "focus_pane:down",
+    "alt+k": "focus_pane:up",
+    "alt+l": "focus_pane:right"
+  }
+}

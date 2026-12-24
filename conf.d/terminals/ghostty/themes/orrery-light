@@ -1,0 +1,22 @@
+# orrery-light — rendered from solforge-theme/palettes/orrery-light.toml
+background = f8f5ee
+foreground = 1f1b15
+cursor-color = 80560a
+selection-background = e2d8c2
+selection-foreground = 1f1b15
+palette = 0=#dfd7c7
+palette = 1=#a82e39
+palette = 2=#2b6b45
+palette = 3=#80560a
+palette = 4=#3558a6
+palette = 5=#6c48a3
+palette = 6=#1d657c
+palette = 7=#2b261e
+palette = 8=#666055
+palette = 9=#881f29
+palette = 10=#1c5031
+palette = 11=#5f3e04
+palette = 12=#234085
+palette = 13=#513283
+palette = 14=#124c5f
+palette = 15=#12100c

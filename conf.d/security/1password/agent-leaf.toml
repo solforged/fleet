@@ -1,0 +1,4 @@
+# 1Password SSH agent items exposed on leaf workstations (aster).
+# Fleet SSH is deliberately omitted so leaf devices cannot SSH across the fleet.
+[[ssh-keys]]
+item = "GitHub"

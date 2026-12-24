@@ -1,0 +1,22 @@
+# Shared Jujutsu configuration (~/.config/jj/config.toml).
+# Platform-specific 1Password op-ssh-sign program is merged via mise dotfiles.
+
+[user]
+name = "solforged"
+email = "sol@sowilo.io"
+
+[ui]
+default-command = "log"
+pager = "moor"
+diff-formatter = ["delta", "--paging=never"]
+
+[signing]
+behavior = "drop"
+backend = "ssh"
+key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKR+HVQzXvcBYVQfQw+OCY4dwalWIZKpu+n9mxn949we"
+
+[signing.backends.ssh]
+allowed-signers = "~/.config/git/allowed_signers"
+
+[revsets]
+git-sign-on-push = "~signed() & mine()"

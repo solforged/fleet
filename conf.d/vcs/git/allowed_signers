@@ -1,0 +1,5 @@
+# Trusted Git commit signers (public keys only — never private keys).
+# 1Password GitHub signing key (workstations)
+sol@sowilo.io namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKR+HVQzXvcBYVQfQw+OCY4dwalWIZKpu+n9mxn949we
+# Android Termux (neos) away-from-desk approval key
+sol@sowilo.io namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGhXWCktQhqqE45khB0/hXWndhi/vAEnlqriadvVTeNe

@@ -1,0 +1,31 @@
+# Agent CLIs and coding-agent workflow tooling (loaded when `agents` env is active).
+#
+# Release-age & pinning policy:
+# - Global `minimum_release_age = "24h"` filters brand-new releases for 24 hours.
+# - Disable each agent CLI's built-in self-updater so versions remain governed
+#   by `mise.lock` and reviewable `mise run -g fleet:upgrade --bump --pr` PRs.
+# - For urgent security fixes that must bypass the 24h cooldown, pin an exact
+#   version explicitly or run `mise lock --global --bump`.
+
+[tools]
+# Oh My Pi (omp) terminal coding agent
+"github:can1357/oh-my-pi" = "latest"
+
+# Isolated copy-on-write checkouts for parallel agent worktrees
+"github:stencil-hq/ovnfs" = "latest"
+
+# Headless Obsidian Sync (`ob`) for continuous ~/wiki synchronization
+"npm:obsidian-headless" = "latest"
+
+# --- Out-of-band / local-source agent tools ---
+# - `agy` (Antigravity CLI): install via Google's official CLI installer until a
+#   stable packslip/github/npm release coordinate is published.
+# - `hermes` (NousResearch/hermes-agent): install on `hyperion` via `uv tool` or
+#   upstream release archive; Hermes Desktop is macOS-only.
+# - `claude-code`: invoke on demand (`npx @anthropic-ai/claude-code`) or add
+#   `"npm:@anthropic-ai/claude-code" = "latest"` if a global binary is desired.
+# - Local Rust tools installed from personal source checkouts:
+#   - `hy` (`~/src/hypomnema/scripts/install` -> `~/.local/bin/hy`)
+#   - `memo` (`solforged/memory-wiki`) and `mneme` (`solforged/mneme`)
+#   Once those repos publish signed packslip releases, declare them here as
+#   `"packslip:github.com/solforged/<repo>" = "latest"`.

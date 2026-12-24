@@ -1,0 +1,23 @@
+# Unattended signed-pull LaunchDaemon (`auto-pull` trait: `sigil`).
+# Polls origin/main every 30 minutes, verifies strict fast-forward ancestry and
+# trusted 'G' SSH signatures against allowed_signers, then reconciles `mise`.
+#
+# Runs as a LaunchDaemon with `user = "admin"` and `group = "staff"` so it starts
+# automatically after reboot without a GUI login session while keeping Homebrew
+# and user-owned `mise` state non-root.
+
+[dotfiles]
+"~/.local/bin/fleet-signed-pull" = { source = "../../scripts/signed-pull", mode = "symlink" }
+
+[bootstrap.macos.launchd.daemons.signed-pull]
+program = "/Users/admin/.local/bin/fleet-signed-pull"
+user = "admin"
+group = "staff"
+start_interval = 1800
+run_at_load = false
+stdout_path = "/Users/admin/Library/Logs/fleet-signed-pull.log"
+stderr_path = "/Users/admin/Library/Logs/fleet-signed-pull.log"
+
+[bootstrap.macos.launchd.daemons.signed-pull.environment]
+HOME = "/Users/admin"
+PATH = "/Users/admin/.local/share/mise/shims:/Users/admin/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"

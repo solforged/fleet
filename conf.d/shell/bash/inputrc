@@ -1,0 +1,25 @@
+# Readline overrides layered on top of Omarchy's default inputrc (and macOS).
+# Applied at the end of `~/.config/bash/rc.bash` via `bind -f`.
+
+set editing-mode emacs
+set bell-style none
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set colored-stats on
+set colored-completion-prefix on
+set mark-symlinked-directories on
+set skip-completed-text on
+set enable-bracketed-paste on
+
+# Prefix history search on Up / Down arrows (matches terminal behavior across OSes).
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward
+
+# Word navigation & path-aware backward delete.
+"\C-w": unix-filename-rubout
+"\e[1;5C": forward-word
+"\e[1;5D": backward-word

@@ -1,0 +1,106 @@
+# Omarchy 4.6+ ("Quattro") module: mise settings, additive OS packages,
+# Hyprland Lua overrides, and lifecycle hooks.
+#
+# Ownership invariants (see docs/omarchy.md):
+# - Never duplicate Omarchy core packages (omarchy, omarchy-settings, hyprland,
+#   quickshell, foot, pipewire, wireplumber, mise, grim, slurp, wl-clipboard).
+# - Never manage /usr/share/omarchy, /etc/skel, /etc/mise, ~/.local/share/omarchy,
+#   or ~/.local/state/omarchy (active theme fragments and migration markers).
+# - Never run raw `pacman -Syu` / `yay -Syu`; OS upgrades belong to `omarchy update`
+#   (dispatched by `mise run -g fleet:sync`).
+# - Keep login shell as /usr/bin/bash; conf.d/shell/ appends a clean ~/.bashrc/fleet block.
+# - If Omarchy Cinque shifts packaging (e.g., pacvamp or Flatpak per omacom/omarchy#13155),
+#   only the `[bootstrap.packages]` section below needs to change.
+
+[settings]
+# pacman / `omarchy update` is the sole owner of the mise binary on Omarchy.
+# Never let mise self-update over a pacman-managed binary.
+self_update.auto = false
+tool_update.self_update_first = false
+tool_update.global_auto = false
+
+# Suppress unused Omarchy lazy shims declared in /etc/mise/conf.d/omarchy-tools.toml
+# so ~/.local/share/mise/shims does not intercept or lazy-install unwanted CLIs.
+# Tools we manage (e.g., node, gh, claude) stay enabled and are overridden cleanly
+# by conf.d/tools/mise.toml and conf.d/agents/mise.agents.toml.
+disable_tools = ["codex", "opencode"]
+
+[bootstrap.packages]
+# Bash preexec hook for Atuin history recording (official Arch extra repo).
+"pacman:bash-preexec" = "latest"
+
+# Hardware, audio, display, YubiKey PIV, and NAS prerequisites.
+"pacman:alsa-utils" = "latest"
+"pacman:cifs-utils" = "latest"
+"pacman:ddcutil" = "latest"
+"pacman:pcsclite" = "latest"
+"pacman:ccid" = "latest"
+"pacman:yubikey-manager" = "latest"
+# Single owner on Arch/Omarchy for native pcsclite linkage (macOS uses conf.d/tools/mise.toml).
+"pacman:age-plugin-yubikey" = "latest"
+
+# Networking, remote pairing, and desktop helpers.
+"pacman:tailscale" = "latest"
+"pacman:kdeconnect" = "latest"
+"pacman:xdg-terminal-exec" = "latest"
+"pacman:zenity" = "latest"
+
+# Secondary terminal and media stack.
+"pacman:ghostty" = "latest"
+"pacman:mpv" = "latest"
+"pacman:mpv-mpris" = "latest"
+"pacman:imv" = "latest"
+"pacman:zathura" = "latest"
+"pacman:zathura-pdf-mupdf" = "latest"
+
+# Personal workstation apps (`personal` trait env).
+"pacman:obsidian" = { env = "personal" }
+"pacman:signal-desktop" = { env = "personal" }
+
+# Gaming stack (`gaming` trait env; requires multilib enabled for lib32-* packages).
+"pacman:steam" = { env = "gaming" }
+"pacman:gamemode" = { env = "gaming" }
+"pacman:lib32-gamemode" = { env = "gaming" }
+"pacman:gamescope" = { env = "gaming" }
+"pacman:mangohud" = { env = "gaming" }
+"pacman:lib32-mangohud" = { env = "gaming" }
+"pacman:lutris" = { env = "gaming" }
+"pacman:wine-staging" = { env = "gaming" }
+"pacman:winetricks" = { env = "gaming" }
+
+# Minimal AUR tail — revisit if Omarchy OPR or Cinque Flatpak policy absorbs these.
+# Note: Omarchy's OPR ships 1password-beta / 1password-cli; install 1Password via
+# `omarchy pkg` or OPR rather than duplicating AUR `1password` to avoid pacman conflicts.
+"aur:brave-bin" = "latest"
+"aur:protontricks" = { env = "gaming" }
+"aur:umu-launcher" = { env = "gaming" }
+
+# Cinque-ready Flatpak seam (uncomment if moving sandboxed GUI apps to Flatpak):
+# "flatpak:md.obsidian.Obsidian" = { env = "personal" }
+# "flatpak:org.signal.Signal" = { env = "personal" }
+
+[dotfiles]
+# Hyprland Lua user override files (hyprland.lua bootstraps Omarchy defaults first;
+# host display scaling lives in conf.d/hosts/mise.<host>.toml -> conf.d/hosts/<host>/monitors.lua).
+"~/.config/hypr/hyprland.lua" = { source = "omarchy/hypr/hyprland.lua", mode = "symlink" }
+"~/.config/hypr/bindings.lua" = { source = "omarchy/hypr/bindings.lua", mode = "symlink" }
+"~/.config/hypr/input.lua" = { source = "omarchy/hypr/input.lua", mode = "symlink" }
+"~/.config/hypr/looknfeel.lua" = { source = "omarchy/hypr/looknfeel.lua", mode = "symlink" }
+"~/.config/hypr/autostart.lua" = { source = "omarchy/hypr/autostart.lua", mode = "symlink" }
+"~/.config/hypr/summon.lua" = { source = "omarchy/hypr/summon.lua", mode = "symlink" }
+"~/.config/hypr/gaming.lua" = { source = "omarchy/hypr/gaming.lua", mode = "symlink" }
+
+# Omarchy lifecycle hooks (symlink-each preserves peer hooks in the same directories).
+"~/.config/omarchy/hooks/post-update.d" = { source = "omarchy/hooks/post-update.d", mode = "symlink-each" }
+"~/.config/omarchy/hooks/theme-set.d" = { source = "omarchy/hooks/theme-set.d", mode = "symlink-each" }
+
+# Optional seams when custom Quickshell plugins or custom colors.toml themes are added:
+# "~/.config/omarchy/plugins" = { source = "omarchy/plugins", mode = "symlink-each" }
+# "~/.config/omarchy/themes" = { source = "omarchy/themes", mode = "symlink-each" }
+
+# GUI-mutated Omarchy shell configuration (edited by omarchy-settings & `omarchy plugin`).
+# Track history locally so rollbacks stay easy without fighting graphical edits.
+"~/.config/omarchy/shell.json" = { mode = "track-local" }
+
+# Terminal preference order for `xdg-terminal-exec` (Tern first, Ghostty fallback).
+"~/.config/xdg-terminals.list" = { source = "omarchy/xdg/xdg-terminals.list", mode = "symlink" }

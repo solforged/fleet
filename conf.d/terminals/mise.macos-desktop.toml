@@ -1,0 +1,5 @@
+# macOS workstation Tern settings (`macos-desktop` trait: `hyperion`, `aster`).
+
+[dotfiles]
+"~/Library/Application Support/Tern/settings.json/defaults" = { source = "tern/defaults.json", merge = "missing", format = "json" }
+"~/Library/Application Support/Tern/settings.json/fleet" = { source = "tern/settings.json", merge = true, format = "json" }

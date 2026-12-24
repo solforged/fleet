@@ -1,0 +1,9 @@
+# Plane 2: Tern remote (UDP 8376) authorized public keys.
+# Synced into a marked block inside ~/.ssh/authorized_keys by fleet-sync-tern-keys,
+# preserving manual `tern remote pair` entries outside the managed block.
+
+# Android mobile client (neos, Google Pixel 11 Pro)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN5zfeDNhvOjWlUjn6ApSmgwE13J8odpvIr2NZW0ZmnC tern@localhost
+
+# Shared 1Password Fleet SSH key (controllers: hyperion, amarna)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAISmrhtig/S6hGOlHOs2EuFjUj6GfEgxgqdeYWg4H+9 fleet-ssh

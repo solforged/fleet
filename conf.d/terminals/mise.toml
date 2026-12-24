@@ -1,0 +1,19 @@
+# Cross-OS terminal emulator configuration: Ghostty and Tern themes.
+# Platform Tern settings merges live in `mise.macos-desktop.toml` and `mise.linux.toml`;
+# Omarchy's `tern-remote` systemd unit lives in `mise.omarchy.toml`.
+
+[dotfiles]
+# --- Ghostty (cross-OS defaults + bundled Orrery/Solforge themes) ---
+# Optionally includes `~/.local/state/omarchy/current/theme/ghostty.conf`,
+# `~/.config/ghostty/host.conf`, and `~/.config/ghostty/local.conf`.
+"~/.config/ghostty/config" = { source = "ghostty/config", mode = "symlink" }
+"~/.config/ghostty/themes" = { source = "ghostty/themes", mode = "symlink-each" }
+
+# --- Tern themes (macOS Application Support and Linux XDG) ---
+[dotfiles."tern/themes"]
+source = "tern/themes"
+mode = "symlink-each"
+variants = [
+  { os = "macos", target = "~/Library/Application Support/Tern/themes" },
+  { os = "linux", target = "~/.config/tern/themes" },
+]

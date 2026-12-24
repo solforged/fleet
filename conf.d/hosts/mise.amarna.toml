@@ -1,0 +1,51 @@
+# amarna — bare-metal x86_64 workstation host configuration (Omarchy 4.6+).
+# Hardware: Ryzen 9 9950X, ProArt X870E (MT7927 Wi-Fi 7), RTX PRO 6000 Blackwell 96 GB,
+# 32" 4K panel @ 1.25x, Keychron Q6 Max (3434:*), Razer Leviathan V2 X (1532:054a).
+
+[env]
+# Target RTX PRO 6000 Blackwell compute capability (12.0) when building CUDA extensions.
+TORCH_CUDA_ARCH_LIST = "12.0"
+# Scale Steam's XWayland UI to match 1.25x Hyprland scale under force_zero_scaling = true.
+STEAM_FORCE_DESKTOPUI_SCALING = "1.25"
+
+[dotfiles]
+# Seed amarna's 4K @ 1.25x monitor config using `copy` mode so Omarchy's graphical
+# Display panel (`omarchy-settings`) can still edit ~/.config/hypr/monitors.lua safely
+# without mutating the git checkout. Switch to `mode = "track-local"` if you prefer
+# purely GUI-managed displays with local revision history.
+"~/.config/hypr/monitors.lua" = { source = "amarna/monitors.lua", mode = "copy" }
+
+# Host Ghostty override (font-size = 10, Hyprland epoll/GTK tuning).
+"~/.config/ghostty/host.conf" = { source = "amarna/ghostty.conf", mode = "symlink" }
+
+# PipeWire soft-mixer drop-in for Razer Leviathan V2 X (paired with udev rule below).
+"~/.config/wireplumber/wireplumber.conf.d/51-razer-leviathan-v2-x-soft-mixer.conf" = { source = "amarna/wireplumber-razer.conf", mode = "symlink" }
+
+# Codex NAS CIFS credentials (0600, managed out-of-band by fnox — never committed to git).
+# Populate with: fnox set --file ~/.config/codex/smb.cred
+# Reference in /etc/fstab (see docs/omarchy.md) for non-blocking tailnet automount at /mnt/codex/data.
+"~/.config/codex/smb.cred" = { mode = "fnox", permissions = "0600" }
+
+# Clean /etc drop-ins in paths Omarchy does not ship (automatically elevated via sudo).
+[bootstrap.files."/etc/udev/rules.d/70-keychron.rules"]
+source = "amarna/udev/70-keychron.rules"
+owner = "root"
+group = "root"
+mode = "0644"
+
+[bootstrap.files."/etc/udev/rules.d/99-razer-leviathan-v2-x.rules"]
+source = "amarna/udev/99-razer-leviathan-v2-x.rules"
+owner = "root"
+group = "root"
+mode = "0644"
+
+[bootstrap.files."/etc/modules-load.d/90-ddcutil-i2c.conf"]
+content = "i2c-dev\n"
+owner = "root"
+group = "root"
+mode = "0644"
+
+# NVIDIA / CUDA notes (managed by Omarchy & Arch rather than forced by bootstrap):
+# - Driver stack: `nvidia-open` + `nvidia-utils` + `lib32-nvidia-utils` (for 32-bit gaming).
+# - Local AI / CUDA: Omarchy 4.6 ships native local/tailnet AI agent support; install
+#   `pacman:cuda` or `pacman:python-huggingface-hub` as needed for local GGUF/CUDA builds.

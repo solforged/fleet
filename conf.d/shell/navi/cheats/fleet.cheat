@@ -1,0 +1,33 @@
+% fleet, mise, bootstrap
+
+# Preview planned bootstrap changes without modifying the host
+mise run fleet:plan
+
+# Apply bootstrap config and reconcile locked tools
+mise run fleet:sync
+
+# Reconcile tools strictly against global mise.lock
+mise install --locked
+
+# Check managed dotfile links and drift
+mise dot status && mise dot diff
+
+# Run fleet health diagnostics (mise, fnox, Omarchy, SSH)
+mise run fleet:doctor
+
+# Refresh multi-platform global mise.lock
+mise run fleet:lock
+
+# Bump locked tools and open an upgrade PR
+mise run fleet:upgrade --pr
+
+# Prune stale mise caches and unused tool versions
+mise run fleet:gc
+
+# Preview removing a specific trait environment's bootstrap changes
+mise -E <env> bootstrap unapply --dry-run
+
+# Verify unattended signed-pull on sigil without applying
+~/.local/bin/fleet-signed-pull --check-only
+
+$ env: printf 'workstation\nmacos-desktop\ntailnet-sshd\ncontroller\nheadless\npersonal\nagents\ngaming\nomarchy\nauto-pull\n'

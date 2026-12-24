@@ -1,0 +1,90 @@
+# Interactive macOS workstation stack (`macos-desktop` trait: `hyperion`, `aster`).
+# Headless `sigil` omits this trait completely so GUI casks, `skhd`, `capslock-f13`,
+# and desktop preferences never touch it.
+
+[bootstrap.packages]
+# --- Workstation formulae & media dependencies ---
+"brew:ffmpeg" = { os = "macos" }
+"brew:flac" = { os = "macos" }
+"brew:chromaprint" = { os = "macos" }
+"brew:koekeishiya/formulae/skhd" = { os = "macos" }
+
+# --- Workstation GUI casks & fonts ---
+"brew-cask:1password" = { os = "macos" }
+"brew-cask:brave-browser" = { os = "macos" }
+"brew-cask:ghostty" = { os = "macos" }
+"brew-cask:tailscale-app" = { os = "macos" }
+"brew-cask:font-geist" = { os = "macos" }
+"brew-cask:font-symbols-only-nerd-font" = { os = "macos" }
+
+# --- Trait-gated personal & gaming casks ---
+"brew-cask:obsidian" = { os = "macos", env = "personal" }
+"brew-cask:signal" = { os = "macos", env = "personal" }
+"brew-cask:steam" = { os = "macos", env = "gaming" }
+
+# Note: Tern.app (dl.stencil.so) and Ioskeley Mono Term (solforge-theme) do not
+# have official Homebrew casks; install them out-of-band.
+
+[dotfiles]
+"~/.config/skhd/skhdrc" = { source = "macos/skhd/skhdrc", mode = "symlink" }
+
+# Map Caps Lock (0x700000039) -> F13 (0x700000068) with zero tap delay without Karabiner.
+[bootstrap.macos.launchd.daemons.capslock-f13]
+program = "/usr/bin/hidutil"
+args = [
+  "property",
+  "--set",
+  '{"CapsLockDelayOverride":0,"UserKeyMapping":[{"HIDKeyboardModifierMappingSrc":0x700000039,"HIDKeyboardModifierMappingDst":0x700000068}]}',
+]
+run_at_load = true
+stdout_path = "/var/log/fleet-capslock-f13.log"
+stderr_path = "/var/log/fleet-capslock-f13.log"
+
+# Modal F13 app-summon leader. Grant Accessibility access to /opt/homebrew/bin/skhd once.
+[bootstrap.macos.launchd.agents.skhd]
+program = "/opt/homebrew/bin/skhd"
+args = ["-c", "{{ env.HOME }}/.config/skhd/skhdrc"]
+run_at_load = true
+keep_alive = true
+stdout_path = "{{ env.HOME }}/.local/state/skhd.log"
+stderr_path = "{{ env.HOME }}/.local/state/skhd.log"
+
+# Interactive macOS defaults & Dock layout (every .app in `apps` must exist on disk
+# before apply; swap Ghostty.app for /Applications/Tern.app once Tern is installed).
+[bootstrap.settings.macos.dock]
+autohide = true
+autohide_delay = 0.0
+autohide_time_modifier = 0.0
+orientation = "bottom"
+tilesize = 36
+show_recents = false
+mru_spaces = false
+apps = [
+  "/Applications/Brave Browser.app",
+  "/Applications/Ghostty.app",
+  "/Applications/Obsidian.app",
+  "/Applications/1Password.app",
+  "/System/Applications/System Settings.app",
+]
+
+[bootstrap.settings.macos.finder]
+show_all_files = true
+show_pathbar = true
+show_status_bar = true
+preferred_view_style = "list"
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 1
+initial_key_repeat = 10
+press_and_hold = false
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.defaults]
+NSGlobalDomain = { AppleKeyboardUIMode = 3, AppleShowAllExtensions = true, NSAutomaticCapitalizationEnabled = false, NSAutomaticDashSubstitutionEnabled = false, NSAutomaticPeriodSubstitutionEnabled = false, NSAutomaticQuoteSubstitutionEnabled = false, NSAutomaticSpellingCorrectionEnabled = false }
+"com.apple.dock" = { "minimize-to-application" = true }
+"com.apple.finder" = { FXDefaultSearchScope = "SCcf", FXEnableExtensionChangeWarning = false, _FXSortFoldersFirst = true }
+"com.apple.desktopservices" = { DSDontWriteNetworkStores = true, DSDontWriteUSBStores = true }
+"com.apple.screencapture" = { location = "~/Pictures/screenshots", "disable-shadow" = true, type = "png" }
+"com.apple.AppleMultitouchTrackpad" = { TrackpadRightClick = true }

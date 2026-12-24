@@ -1,0 +1,14 @@
+# aster — secondary Apple Silicon laptop (leaf workstation).
+# Active traits (miserc.toml):
+#   workstation, macos-desktop, personal, agents, aster
+#
+# Leaf isolation (additive by trait omission):
+# - Exposes ONLY the `GitHub` key in 1Password SSH agent (`Fleet SSH` excluded).
+# - Omits `controller` (zero outbound fleet SSH aliases) and `tailnet-sshd`
+#   (no Plane 1 inbound sshd; remote sessions use Plane 2 Tern UDP 8376 only).
+
+[dotfiles]
+"~/.config/1Password/ssh/agent.toml" = { source = "../security/1password/agent-leaf.toml", mode = "symlink" }
+
+[bootstrap.ssh.config."*"]
+identity_agent = "1password"

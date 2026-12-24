@@ -1,0 +1,59 @@
+% tar, rsync, files
+
+# Create a gzip-compressed tar archive
+tar -czvf <archive>.tar.gz <source_path>
+
+# Extract a tar archive (auto-detects gzip, xz, zstd, bzip2)
+tar -xvf <archive> -C <dest_dir>
+
+# List contents of a tar archive without extracting
+tar -tvf <archive>
+
+# Dry-run rsync mirror showing changes without modifying destination
+rsync -avhn --progress --delete <src>/ <dest>/
+
+# Sync directory over SSH with progress and resume support
+rsync -avhP -e ssh <src>/ <dest>/
+
+% rg, fd, search, text
+
+# Search with ripgrep filtered by file type
+rg -t <type> '<pattern>' <path>
+
+# Search with ripgrep restricted by glob pattern
+rg -g '<glob>' '<pattern>'
+
+# List only file paths matching a ripgrep pattern
+rg -l '<pattern>'
+
+# Search with ripgrep including hidden files (still ignoring .git)
+rg --hidden -g '!.git' '<pattern>'
+
+# Find files by extension with fd
+fd -e <ext> '<pattern>'
+
+# Find files with fd and execute a command per match
+fd -e <ext> -x <command> {}
+
+# Run a command in parallel over null-delimited file matches
+fd -0 -e <ext> | xargs -0 -P <jobs> -n 1 <command>
+
+$ type: printf 'rust\npy\nts\njs\nmd\ntoml\nsh\nbash\nlua\n'
+$ jobs: printf '4\n8\n'
+
+% jq, curl, json, http
+
+# Inspect top-level keys of a JSON file or stream
+jq 'keys' <file>
+
+# Filter JSON array items by field value and project fields
+jq '.[] | select(.<field> == "<value>") | {<out_field>: .<out_field>}' <file>
+
+# Pretty-print and inspect response headers + status with curl
+curl -fsSL -D - <url>
+
+# Send a JSON POST request with curl
+curl -fsSL -X POST -H 'Content-Type: application/json' -d '<json_body>' <url>
+
+# Download a file following redirects and preserving filename
+curl -fSLO <url>

@@ -1,0 +1,14 @@
+# Cross-OS Git, Jujutsu, Lazygit, and GitHub CLI configuration.
+# Platform-specific SSH signing programs live in `mise.{macos-desktop,linux,headless}.toml`.
+
+[dotfiles]
+"~/.config/git/config" = { source = "git/config", mode = "symlink" }
+"~/.config/git/ignore" = { source = "git/ignore", mode = "symlink" }
+"~/.config/git/allowed_signers" = { source = "git/allowed_signers", mode = "symlink" }
+"~/.local/bin/fleet-git-sign" = { source = "git/git-sign", mode = "symlink" }
+"~/.local/bin/fleet-git-pre-push" = { source = "git/pre-push", mode = "symlink" }
+
+# Structured merges keep host-local overrides intact without mutating repo files.
+"~/.config/jj/config.toml/common" = { source = "jj/config.toml", merge = true, format = "toml" }
+"~/.config/lazygit/config.yml" = { source = "lazygit/config.yml", mode = "symlink" }
+"~/.config/gh/config.yml/defaults" = { source = "gh/config.yml", merge = "missing", format = "yaml" }

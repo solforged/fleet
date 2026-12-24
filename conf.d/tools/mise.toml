@@ -1,0 +1,59 @@
+# Cross-OS portable CLI tools and scratch runtimes.
+# Backend preference: packslip: -> aqua: -> github: -> cargo:.
+# Exact versions and checksums across macos-arm64 and linux-x64 are locked in
+# root `mise.lock` via `mise run -g fleet:lock`.
+# Project toolchains stay out of global tools (declare them per repo in `mise.toml`).
+
+[tools]
+# --- jdx ecosystem (signed packslip release manifests where published) ---
+"packslip:github.com/jdx/fnox" = { version = "latest", libc = "musl" }
+"packslip:github.com/jdx/hk" = "latest"
+"packslip:github.com/jdx/packslip" = "latest"
+usage = "latest"
+
+# --- Encryption, hardware keys, and secret scanning ---
+"aqua:FiloSottile/age" = "latest"
+"aqua:remko/age-plugin-se" = { version = "latest", os = ["macos"] }
+# macOS only here; Arch/Omarchy installs `pacman:age-plugin-yubikey` in
+# `conf.d/os/mise.omarchy.toml` for native system `pcsclite` linkage.
+"github:str4d/age-plugin-yubikey" = { version = "latest", os = ["macos"] }
+"aqua:gitleaks/gitleaks" = "latest"
+
+# --- Version control ---
+"aqua:jj-vcs/jj" = "latest"
+"aqua:jesseduffield/lazygit" = "latest"
+"aqua:cli/cli" = "latest"
+"aqua:dandavison/delta" = "latest"
+
+# --- Shell navigation, search, prompt, and history ---
+"aqua:atuinsh/atuin" = "latest"
+"aqua:starship/starship" = "latest"
+"aqua:eza-community/eza" = "latest"
+"aqua:sharkdp/fd" = "latest"
+"aqua:BurntSushi/ripgrep" = "latest"
+"aqua:sharkdp/bat" = "latest"
+"aqua:junegunn/fzf" = "latest"
+"aqua:ajeetdsouza/zoxide" = "latest"
+
+# --- Monitoring, paging, and offline docs ---
+"aqua:aristocratos/btop" = "latest"
+"github:walles/moor" = "latest"
+"aqua:denisidoro/navi" = "latest"
+"aqua:tealdeer-rs/tealdeer" = "latest"
+
+# --- Data, formatting, and linting (also powers hk.pkl) ---
+"aqua:jqlang/jq" = "latest"
+"aqua:mikefarah/yq" = "latest"
+"aqua:vale-cli/vale" = "latest"
+"aqua:rvben/rumdl" = "latest"
+"aqua:crate-ci/typos" = "latest"
+"aqua:tamasfe/taplo" = "latest"
+"aqua:koalaman/shellcheck" = "latest"
+"aqua:mvdan/sh" = "latest"
+
+# --- Editor ---
+"aqua:neovim/neovim" = "latest"
+
+# --- Scratch runtimes (one-off `uv run --with` and JS CLIs) ---
+"aqua:astral-sh/uv" = "latest"
+node = "24"

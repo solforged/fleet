@@ -1,0 +1,36 @@
+# Root mise configuration for the 4-host fleet (hyperion, amarna, aster, sigil).
+# Self-contained domain and host modules live in `conf.d/<module>/mise[.<env>].toml`.
+# This file holds only fleet-wide defaults so OS modules (`conf.d/os/`) and
+# additive host files (`conf.d/hosts/`) never conflict.
+
+min_version = "2026.10.4"
+
+[settings]
+# Required for `mise bootstrap`, `[secrets.fnox]`, and `mise upgrade --bump --pr`.
+experimental = true
+
+# Hybrid lockfile + PR-bump policy:
+# - Commit a single multi-platform global `mise.lock` (plus `locks/` sidecars).
+# - Reconcile hosts deterministically via `mise install --locked`.
+# - Bump centrally via `mise run -g fleet:upgrade --bump --pr`.
+# Note: `self_update.auto`, `tool_update.*`, and `disable_tools` are
+# intentionally omitted here so `conf.d/os/mise.macos.toml` and
+# `conf.d/os/mise.omarchy.toml` control them cleanly with zero conflict.
+lockfile = true
+lockfile_platforms = ["macos-arm64", "linux-x64"]
+
+# Supply-chain cooldown for fuzzy resolutions (`latest` and semver ranges).
+minimum_release_age = "24h"
+
+[task_config]
+# Discover `tasks/fleet/*` inside `$MISE_CONFIG_DIR` (`~/.config/mise`).
+includes = ["tasks"]
+
+# Scoped per-task secret injection via fnox (auto-redacted from task output).
+[secrets.fnox]
+
+[vars]
+fleet_repo = "solforged/dotfiles"
+git_name = "solforged"
+git_email = "sol@sowilo.io"
+memory_dir = "~/wiki"
