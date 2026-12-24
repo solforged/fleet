@@ -1,0 +1,65 @@
+# Seeded into ~/.omp/agent/config.yml with merge = "missing" so local
+# /model and preset edits take precedence once set.
+defaultThinkingLevel: high
+modelRoles:
+  advisor: anthropic/claude-opus-5-5:medium
+  default: openai-codex/gpt-6.2-sol
+  image: openai-codex/gpt-image-2
+  judge: anthropic/claude-haiku-5-5
+  memory: openai-codex/gpt-6-luna:low
+  plan: anthropic/claude-opus-5-5:high
+  slow: openai-codex/gpt-6.3-astra:xhigh
+  smol: anthropic/claude-sonnet-5-5:low
+  speech: local/phonon-31m
+  task: anthropic/claude-sonnet-5-5:medium
+  tiny: anthropic/claude-haiku-5-5:low
+  vision: openai-codex/gpt-6.3-astra:medium
+  web: openai-codex/gpt-6-luna
+  widget: anthropic/claude-haiku-5-5:low
+modelPresets:
+  anthropic:
+    defaultThinkingLevel: high
+    modelRoles:
+      advisor: anthropic/claude-opus-5-5:medium
+      default: anthropic/claude-opus-5-5
+      judge: anthropic/claude-haiku-5-5
+      memory: anthropic/claude-haiku-5-5:low
+      slow: anthropic/claude-fable-5-2:xhigh
+      smol: anthropic/claude-sonnet-5-5:low
+      task: anthropic/claude-sonnet-5-5:medium
+      tiny: anthropic/claude-haiku-5-5:low
+      vision: anthropic/claude-opus-5-5:medium
+      web: anthropic/claude-haiku-5-5
+      widget: anthropic/claude-haiku-5-5:low
+  openai:
+    defaultThinkingLevel: high
+    modelRoles:
+      advisor: openai-codex/gpt-6.3-astra:medium
+      default: openai-codex/gpt-6.3-astra
+      image: openai-codex/gpt-image-2
+      judge: openai-codex/gpt-6-luna
+      memory: openai-codex/gpt-6-luna:low
+      slow: openai-codex/gpt-6.3-astra:xhigh
+      smol: openai-codex/gpt-6.1-terra:low
+      task: openai-codex/gpt-6.3-astra:medium
+      tiny: openai-codex/gpt-6-luna:low
+      vision: openai-codex/gpt-6.3-astra:medium
+      web: openai-codex/gpt-6-luna
+      widget: openai-codex/gpt-6-luna:low
+  default:
+    defaultThinkingLevel: high
+    modelRoles:
+      advisor: anthropic/claude-opus-5-5:medium
+      default: openai-codex/gpt-6.3-astra
+      image: openai-codex/gpt-image-2
+      judge: anthropic/claude-haiku-5-5
+      memory: openai-codex/gpt-6-luna:low
+      plan: anthropic/claude-opus-5-5:high
+      slow: openai-codex/gpt-6.3-astra:xhigh
+      smol: anthropic/claude-sonnet-5-5:low
+      speech: local/phonon-31m
+      task: anthropic/claude-sonnet-5-5:medium
+      tiny: anthropic/claude-haiku-5-5:low
+      vision: openai-codex/gpt-6.3-astra:medium
+      web: openai-codex/gpt-6-luna
+      widget: anthropic/claude-haiku-5-5:low

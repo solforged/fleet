@@ -1,0 +1,45 @@
+# Seeded into ~/.omp/agent/config.yml with merge = "missing" so local
+# preferences take precedence once set. Theme stays at omp's built-in
+# automatic dark/light defaults.
+browser:
+  cmux: false
+checkpoint:
+  enabled: true
+commands:
+  enableClaudeProject: false
+  enableOpencodeProject: false
+compaction:
+  experimentalContextManagement: true
+  handoffSaveToDisk: true
+  idleEnabled: true
+  methodOrder:
+    - remote
+    - handoff
+    - shake
+    - soft
+composer:
+  tokenRate: true
+computer:
+  enabled: true
+display:
+  cacheMissMarker: true
+edit:
+  autoRepair:
+    enabled: false
+generate_image:
+  enabled: false
+github:
+  enabled: true
+plan:
+  enabled: false
+skills:
+  enableSkillCommands: false
+speechgen:
+  enabled: true
+task:
+  enableEffort: true
+terminal:
+  showProgress: true
+tui:
+  codexResetFireworks: true
+  textSizing: true

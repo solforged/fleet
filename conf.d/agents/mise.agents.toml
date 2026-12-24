@@ -9,9 +9,6 @@
 #   version explicitly or run `mise lock --global --bump`.
 
 [tools]
-# Oh My Pi (omp) terminal coding agent
-"github:can1357/oh-my-pi" = "latest"
-
 # Isolated copy-on-write checkouts for parallel agent worktrees
 "github:stencil-hq/ovnfs" = "latest"
 

@@ -1,0 +1,161 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "category",
+    "outcome",
+    "friction",
+    "prompt_candidates",
+    "rule_candidates",
+    "skill_or_agent_candidates",
+    "ergonomic_gaps",
+    "corrections"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One concise sentence stating what the user aimed to do and how the session ended."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "feature",
+        "bugfix",
+        "refactor",
+        "debugging",
+        "research",
+        "review",
+        "ops-config",
+        "writing-wiki",
+        "planning",
+        "other"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["achieved", "mostly_achieved", "partial", "abandoned", "unclear"]
+    },
+    "friction": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "detail"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "misunderstood_intent",
+              "wrong_approach",
+              "tool_error_loop",
+              "environment_toolchain",
+              "context_loss",
+              "over_engineered",
+              "style_or_policy_miss",
+              "slow_iteration",
+              "other"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "prompt_candidates": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Reusable user-triggered request or read-only check that could become an omp slash command template.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "intent", "side_question", "sample_prompt", "suggested_keywords"],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "side_question": {
+            "type": "boolean"
+          },
+          "sample_prompt": {
+            "type": "string"
+          },
+          "suggested_keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ultrathink", "chillax", "orchestrate", "workflowz", "jevify"]
+            }
+          }
+        }
+      }
+    },
+    "rule_candidates": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Recurring mechanical tool or shell footgun suitable for a regex-scoped omp rule.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "tool", "symptom", "fix"],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "symptom": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "skill_or_agent_candidates": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Multi-step agent-invoked ritual, scriptable command sequence, repo-local command, or AGENTS.md policy bullet.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["form", "slug", "detail"],
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["skill", "script", "agents_md", "repo_command"]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ergonomic_gaps": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Underused harness feature (such as side:true, /grill-me, ovnfs, prewalk, magic keywords, or model role mismatch).",
+      "items": {
+        "type": "string"
+      }
+    },
+    "corrections": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "Concrete course-corrections or constraints the user had to repeat during the session.",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
