@@ -32,7 +32,7 @@ includes = ["tasks"]
 # `mise.toml` files; global hosts use `fnox exec`, `fnox mcp`, and `fnox.toml`.
 
 [vars]
-fleet_repo = "solforged/dotfiles"
+fleet_repo = "solforged/fleet"
 git_name = "solforged"
 git_email = "sol@sowilo.io"
 memory_dir = "~/wiki"

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Block git push if outgoing commits leak secrets, or lack strictly trusted
-# signatures in `solforged/dotfiles` (or any repo with
+# signatures in `solforged/fleet` (or any repo with
 # `git config fleet.requireSignedPush true`).
 # Bypass intentionally with: git push --no-verify
 set -eu
@@ -25,10 +25,10 @@ require_signed_push() {
   false) return 1 ;;
   esac
 
-  # solforged/dotfiles deploys signed commits unattended on sigil via signed-pull.
+  # solforged/fleet deploys signed commits unattended on sigil via signed-pull.
   trimmed="${remote_url%/}"
   case "${trimmed%.git}" in
-  */solforged/dotfiles | *:solforged/dotfiles)
+  */solforged/fleet | *:solforged/fleet)
     return 0
     ;;
   *) return 1 ;;

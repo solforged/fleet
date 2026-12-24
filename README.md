@@ -1,4 +1,4 @@
-# dotfiles
+# fleet
 
 Multi-OS fleet configuration built on **`mise`** (`mise bootstrap`, `mise dot`, `mise.lock`), **`packslip`**, **`fnox`**, and **`hk`** across macOS (`macos-arm64`) and Arch/Omarchy 4.6+ (`linux-x64`), structured for Omarchy Cinque.
 
@@ -22,7 +22,7 @@ This repository is a global `mise` config meant to live directly at `~/.config/m
 ```sh
 curl https://mise.run | sh
 ~/.local/bin/mise bootstrap macos command-line-tools apply
-~/.local/bin/mise -E <host> bootstrap --adopt <owner>/<repo> --save-env --yes
+~/.local/bin/mise -E <host> bootstrap --adopt solforged/fleet --save-env --yes
 ```
 
 - `command-line-tools apply` installs Xcode CLT and `git` headlessly via `softwareupdate` (no GUI dialog; safe over SSH), and `[bootstrap.macos] command_line_tools = true` keeps it enforced on future runs.
@@ -34,7 +34,7 @@ curl https://mise.run | sh
 Omarchy already ships `/usr/bin/mise` and `git` via `pacman` (never install a second `~/.local/bin/mise`). Move any non-empty `~/.config/mise` aside, then adopt:
 
 ```sh
-mise -E amarna bootstrap --adopt <owner>/<repo> --save-env --yes
+mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 ```
 
 ### Post-Bootstrap Enrollment
@@ -69,7 +69,7 @@ mise -E amarna bootstrap --adopt <owner>/<repo> --save-env --yes
 .
 ├── miserc.toml           # auto_env, env_conf_d, flat host [env_sets] (host last)
 ├── config.toml           # Shared root config: lockfile, 24h cooldown, [task_config], [vars]
-├── mise*.lock & locks/   # Multi-platform lockfiles (macos-arm64, linux-x64)
+├── mise.lock & locks/    # Multi-platform lockfile (macos-arm64, linux-x64)
 ├── conf.d/               # 11 unnumbered, 1-level-deep folder fragments
 │   ├── agents/           # Shared ~/.agents/ + hooks + opt-in harnesses (omp, agy, claude-code, hermes)
 │   ├── editors/          # Neovim (init.lua, colorschemes)
@@ -116,7 +116,7 @@ The agent CLIs (`ovnfs`, `ob`, `omp`, `agy`) are declared in `conf.d/agents/mise
 | `mise run -g fleet:plan` | Read-only `mise bootstrap plan` + `mise outdated --global` drift report |
 | `mise run -g fleet:sync` | Pull repo, run platform OS updater (`omarchy update` or `brew`), reconcile bootstrap, re-assert `mise install --locked` |
 | `mise bootstrap --update` | Fast-forward `~/.config/mise` and reconcile directly via `mise` |
-| `mise run -g fleet:lock` | Regenerate multi-platform `mise*.lock` (`macos-arm64`, `linux-x64`) |
+| `mise run -g fleet:lock` | Regenerate multi-platform `mise.lock` (`macos-arm64`, `linux-x64`) |
 | `mise run -g fleet:upgrade --bump --pr` | Upgrade tools, relock both platforms, and open a reviewable GitHub PR |
 | `mise run -g fleet:doctor` | Read-only audit (`mise` ownership, `~/.config/mise`, `packslip` pins, `fnox` `0600` + `env = false`, Bash 5, `hk`) |
 | `mise run -g fleet:gc` | Prune unused `mise` tool versions, download caches, and Homebrew downloads |
