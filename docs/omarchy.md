@@ -11,6 +11,7 @@ This runbook documents how this repository layers onto **Omarchy 4.6+ ("Quattro"
   - `conf.d/media/mise.omarchy.toml` — single owner of Omarchy media CLI/viewer packages (`beets`, `python-pyacoustid`, `yt-dlp`, `ffmpeg`, `flac`, `chromaprint`, `mpv`, `mpv-mpris`, `imv`, `zathura`, `zathura-pdf-mupdf`), Linux `beets` config, Orrery Dark viewer configs, and INI-merged media MIME defaults (`~/.config/mimeapps.list`).
   - `conf.d/terminals/mise.omarchy.toml` — `dev.mise.tern-remote.service` (Plane 2 UDP 8376) plus its `KillMode=process` drop-in (`conf.d/terminals/tern/systemd/tern-remote-killmode.conf`).
   - `conf.d/hosts/mise.amarna.toml` + `conf.d/hosts/amarna/` — `amarna` hardware overrides: 4K@1.25x `monitors.lua`, Ghostty `host.conf`, WirePlumber Razer soft-mixer, `fnox` Codex NAS credentials (`0600`), udev rules (`70-keychron.rules`, `99-razer-leviathan-v2-x.rules`), and `i2c-dev` module load.
+  - `conf.d/local-models/mise.{local-models,amarna}.toml` — `omp` local Parakeet dictation (`models`), NVIDIA CUDA Muse Glimmer 1.5 (`fleet-muse`), and `llama.cpp` GGUF (`fleet-llama`).
 
 ## 2. Ownership Boundaries
 
@@ -58,6 +59,21 @@ Omarchy guards against raw `pacman -Syu` / `yay -Syu` because direct upgrades sk
 - Add your user to the `gamemode` group once if required by Feral GameMode:
   ```bash
   sudo usermod -aG gamemode "$USER"
+  ```
+
+### Local Models (Parakeet, Muse Glimmer CUDA, and `llama-server` GGUF)
+- `conf.d/local-models/mise.local-models.toml` and `conf.d/local-models/mise.amarna.toml` wire `models`, `fleet-muse`, and `fleet-llama` alongside `omp` extensions.
+- `fleet-muse` runs `muse-inference==0.1.0rc5` natively on CUDA via `uv` (installed by `conf.d/tools/mise.toml`), inheriting `TORCH_CUDA_ARCH_LIST=12.0` from `conf.d/hosts/mise.amarna.toml`.
+- `fleet-llama` (`Muse-Glimmer-1.5-30B-Uncensored-Q8_0.gguf`) expects two out-of-band binaries (intentionally omitted from `[bootstrap.packages]`):
+  1. **CUDA-enabled `llama-server`:** Install an Arch/AUR CUDA build (such as `llama.cpp-cuda`) or build `llama.cpp` from upstream with `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120` and place `llama-server` on `PATH` (e.g., `~/.local/bin/llama-server`).
+  2. **Hugging Face CLI (`hf`):** Install via `uv`:
+     ```bash
+     uv tool install huggingface-hub
+     ```
+- Pull and verify cached Parakeet and Muse Glimmer weights with:
+  ```bash
+  models status
+  models pull
   ```
 
 ### Secure Boot (`omarchy-boot-secure`)

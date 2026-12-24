@@ -1,0 +1,13 @@
+# Apple Silicon Metal Muse Glimmer 1.5 local chat runtime (`hyperion` host env).
+# Pairs with `conf.d/local-models/mise.local-models.toml` and `omp`.
+# `fleet-muse` uses `uv` (from `conf.d/tools/mise.toml`) to provision
+# `muse-inference==0.1.0rc5` on Metal.
+# Relative `source` paths resolve from `conf.d/local-models/`.
+
+[env]
+FLEET_LOCAL_MODELS = "parakeet glimmer"
+
+[dotfiles]
+"~/.omp/agent/config.yml/local-glimmer" = { source = "glimmer-hyperion.yml", merge = true, format = "yaml" }
+"~/.omp/agent/extensions/muse-glimmer.ts" = { source = "extensions/muse-glimmer.ts", mode = "symlink" }
+"~/.local/bin/fleet-muse" = { source = "muse/fleet-muse", mode = "symlink" }

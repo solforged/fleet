@@ -1,0 +1,4 @@
+retry:
+  fallbackChains:
+    muse-inference/glimmer_1_5: []
+    llama-glimmer/glimmer_1_5_uncensored: []

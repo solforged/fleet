@@ -1,0 +1,23 @@
+# Opt-in local speech dictation and model management (`local-models` trait env).
+# Active on `aster`, `hyperion`, and `amarna` (omitted on headless `sigil`);
+# requires the `omp` harness trait.
+#
+# Intentionally omits `FLEET_LOCAL_MODELS` here so `models.mjs` defaults to
+# `"parakeet"` on `aster` with zero `[env]` collision against host Glimmer
+# manifests (`mise.hyperion.toml`, `mise.amarna.toml`).
+# Relative `source` paths resolve from `conf.d/local-models/`.
+
+[dotfiles]
+# Local Parakeet speech role & disabled-by-default STT toggle (`parakeet.ts`
+# enables mic capture once weights are cached via `models pull parakeet`).
+"~/.omp/agent/config.yml/local-speech" = { source = "speech.yml", merge = true, format = "yaml" }
+
+# Portable Parakeet & dictation extensions (stored under `conf.d/local-models/`
+# rather than `conf.d/agents/omp/extensions/` so they never deploy onto `sigil`).
+"~/.omp/agent/extensions/parakeet.ts" = { source = "extensions/parakeet.ts", mode = "symlink" }
+"~/.omp/agent/extensions/cache.mjs" = { source = "extensions/cache.mjs", mode = "symlink" }
+"~/.omp/agent/extensions/dictation.ts" = { source = "extensions/dictation.ts", mode = "symlink" }
+"~/.omp/agent/dictation/draft.mjs" = { source = "dictation/draft.mjs", mode = "symlink" }
+
+# Local model status / pull / remove CLI
+"~/.local/bin/models" = { source = "models/models.mjs", mode = "symlink" }

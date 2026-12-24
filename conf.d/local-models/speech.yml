@@ -1,0 +1,9 @@
+modelRoles:
+  dictation: local/parakeet-tdt-0.6b-v2
+retry:
+  fallbackChains:
+    dictation: []
+stt:
+  enabled: false
+  language: en
+  submitTrigger: never

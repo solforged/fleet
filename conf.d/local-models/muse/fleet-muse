@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# Muse runtime launcher: ready, setup, pull, or serve against a pinned
+# muse-inference install managed via uv (Apple Silicon Metal or Linux x86-64 CUDA).
+set -euo pipefail
+
+MUSE_NAME="${MUSE_NAME:-fleet-muse}"
+MUSE_VERSION="${MUSE_VERSION:-0.1.0rc5}"
+
+resolve_script_dir() {
+  local src=$1 dir target
+  while [[ -L $src ]]; do
+    dir="$(cd -P "$(dirname "$src")" && pwd)"
+    target="$(readlink "$src")"
+    if [[ $target == /* ]]; then
+      src=$target
+    else
+      src="$dir/$target"
+    fi
+  done
+  cd -P "$(dirname "$src")" && pwd
+}
+
+script_dir="$(resolve_script_dir "${BASH_SOURCE[0]}")"
+check_py="${MUSE_CHECK_PY:-$script_dir/check.py}"
+
+os_name="$(uname -s)"
+arch_name="$(uname -m)"
+muse_supported=0
+muse_cuda=0
+muse_system=""
+case "${os_name}:${arch_name}" in
+  Darwin:arm64)
+    muse_supported=1
+    muse_system="aarch64-darwin"
+    ;;
+  Linux:x86_64)
+    muse_supported=1
+    muse_cuda=1
+    muse_system="x86_64-linux"
+    ;;
+esac
+
+if [[ $muse_supported != 1 ]]; then
+  if [[ ${1:-} != ready ]]; then
+    echo 'Muse requires Apple silicon or x86-64 Linux with NVIDIA CUDA.' >&2
+  fi
+  exit 1
+fi
+
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export HF_HUB_DISABLE_TELEMETRY=1
+unset PYTHONHOME PYTHONPATH MUSE_INFERENCE_CATALOG
+
+python="${MUSE_PYTHON:-$(command -v python3 || true)}"
+uv_bin="${MUSE_UV:-$(command -v uv || true)}"
+worker="muse_inference/_native/muse_glimmer_batching_worker"
+
+installed() {
+  [[ -s "$1/muse_inference-$MUSE_VERSION.dist-info/METADATA" && -x "$1/$worker" ]]
+}
+
+if [[ -z $python ]]; then
+  if [[ ${1:-} == ready ]]; then
+    exit 1
+  fi
+  echo "$MUSE_NAME: python3 not found on PATH." >&2
+  exit 1
+fi
+
+python_version="$("$python" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+site="$XDG_DATA_HOME/fleet-models/muse-$MUSE_VERSION-$muse_system-py$python_version"
+
+if [[ $muse_cuda == 0 ]]; then
+  # Reuse an existing pinned uv tool install without modifying its environment.
+  tool="$XDG_DATA_HOME/uv/tools/muse-inference"
+  if [[ -x "$tool/bin/python" && "$HOME/.local/bin/muse-inference" -ef "$tool/bin/muse-inference" ]]; then
+    for dir in "$tool"/lib/python*/site-packages; do
+      if [[ -d $dir ]] && installed "$dir"; then
+        python="$tool/bin/python"
+        site="$dir"
+        break
+      fi
+    done
+  fi
+fi
+
+case ${1:-} in
+  ready)
+    installed "$site"
+    exit
+    ;;
+  setup)
+    if ! installed "$site"; then
+      if [[ -z $uv_bin ]]; then
+        echo "$MUSE_NAME: uv not found on PATH. Install uv first." >&2
+        exit 1
+      fi
+      # A private --target keeps the pinned wheel isolated from any separate
+      # `uv tool install` environment.
+      mkdir -p "$XDG_DATA_HOME/fleet-models"
+      stage="$(mktemp -d "$site.XXXXXXXX")"
+      trap 'rm -rf "${stage:-}"' EXIT
+      "$uv_bin" pip install --no-config --no-python-downloads --no-build \
+        --python "$python" --target "$stage" "muse-inference==$MUSE_VERSION"
+      rm -rf "$site"
+      mv "$stage" "$site"
+      trap - EXIT
+    fi
+    export PYTHONPATH="$site" HF_HUB_OFFLINE=1
+    exec "$python" -sP "$check_py"
+    ;;
+  serve)
+    export HF_HUB_OFFLINE=1
+    ;;
+  pull)
+    if [[ " $* " == *' --remove '* || " $* " == *' --list '* ]]; then
+      export HF_HUB_OFFLINE=1
+    fi
+    ;;
+  *)
+    echo "Usage: $MUSE_NAME {ready|setup|pull|serve} [args...]" >&2
+    exit 2
+    ;;
+esac
+
+if ! installed "$site"; then
+  echo "Muse $MUSE_VERSION is not installed. Run 'models pull glimmer'." >&2
+  exit 1
+fi
+export PYTHONPATH="$site" UV_OFFLINE=1
+exec "$python" -sP -m muse_inference "$@"
