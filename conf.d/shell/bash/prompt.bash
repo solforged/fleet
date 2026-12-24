@@ -357,7 +357,7 @@ _fleet_prompt_vcs_worker() {
     [[ $job == git ]] && git_args+=(--branch)
     exec {gfd}< <(
       printf '%s\n' "$BASHPID"
-      exec command git "${git_args[@]}" 2>/dev/null
+      exec git "${git_args[@]}" 2>/dev/null
     )
     IFS= read -r -u "$gfd" gpid 2>/dev/null || gpid=0
   fi
@@ -367,7 +367,7 @@ _fleet_prompt_vcs_worker() {
     local jj_tmpl='if(current_working_copy,"@","B") ++ "\x1f" ++ change_id.shortest() ++ "\x1f" ++ change_id.short(8) ++ "\x1f" ++ bookmarks.join(",") ++ "\x1f" ++ separate(" ",if(conflict,"CONFLICT"),if(divergent,"DIVERGENT"),if(hidden,"HIDDEN")) ++ "\x1f" ++ if(current_working_copy,if(empty,"0",diff.files().len()),"") ++ "\n"'
     exec {jfd}< <(
       printf '%s\n' "$BASHPID"
-      exec command jj --ignore-working-copy --no-pager --color=never log --no-graph -r '@ | heads(::@ & bookmarks())' -T "$jj_tmpl" 2>/dev/null
+      exec jj --ignore-working-copy --no-pager --color=never log --no-graph -r '@ | heads(::@ & bookmarks())' -T "$jj_tmpl" 2>/dev/null
     )
     IFS= read -r -u "$jfd" jpid 2>/dev/null || jpid=0
   fi
@@ -820,11 +820,18 @@ _fleet_prompt_detach_starship() {
     kept=()
     for item in "${preexec_functions[@]}"; do
       case $item in
-      starship_preexec) ;;
+      starship_preexec | starship_preexec_all) ;;
       *) kept+=("$item") ;;
       esac
     done
     preexec_functions=("${kept[@]}")
+  fi
+
+  local restored_pc=""
+  if [[ -n ${STARSHIP_PROMPT_COMMAND-} && $STARSHIP_PROMPT_COMMAND != *starship_precmd* ]]; then
+    restored_pc=${STARSHIP_PROMPT_COMMAND//$'\n'/';'}
+    restored_pc="${restored_pc#"${restored_pc%%[![:space:];]*}"}"
+    restored_pc="${restored_pc%"${restored_pc##*[![:space:];]}"}"
   fi
 
   if [[ $(declare -p PROMPT_COMMAND 2>/dev/null || true) == "declare -a"* ]]; then
@@ -836,7 +843,13 @@ _fleet_prompt_detach_starship() {
         local -a parts=()
         IFS=';' read -r -a parts <<<"$item"
         for part in "${parts[@]}"; do
-          [[ $part == *starship_precmd* ]] && continue
+          if [[ $part == *starship_precmd* ]]; then
+            if [[ -n $restored_pc ]]; then
+              cleaned+="${cleaned:+; }$restored_pc"
+              restored_pc=""
+            fi
+            continue
+          fi
           part="${part#"${part%%[![:space:]]*}"}"
           part="${part%"${part##*[![:space:]]}"}"
           [[ -n $part ]] && cleaned+="${cleaned:+; }$part"
@@ -853,18 +866,58 @@ _fleet_prompt_detach_starship() {
     IFS=';' read -r -a parts <<<"$normalized"
     local part cleaned=""
     for part in "${parts[@]}"; do
-      [[ $part == *starship_precmd* ]] && continue
+      if [[ $part == *starship_precmd* ]]; then
+        if [[ -n $restored_pc ]]; then
+          cleaned+="${cleaned:+; }$restored_pc"
+          restored_pc=""
+        fi
+        continue
+      fi
       part="${part#"${part%%[![:space:]]*}"}"
       part="${part%"${part##*[![:space:]]}"}"
       [[ -n $part ]] && cleaned+="${cleaned:+; }$part"
     done
     PROMPT_COMMAND=$cleaned
   fi
+  unset STARSHIP_PROMPT_COMMAND
+
+  # Strip any Starship PS0 timer injection (upstream `starship_preexec_ps0` or
+  # Omarchy-transformed `STARSHIP_START_TIME` arithmetic) while preserving
+  # unrelated PS0 fragments such as Omarchy's `${| _omarchy_set_title; }`.
+  if [[ -n ${PS0-} && ($PS0 == *STARSHIP_START_TIME* || $PS0 == *starship_preexec_ps0*) ]]; then
+    local ps0_prefix ps0_rest
+    # shellcheck disable=SC2016
+    while [[ $PS0 == *'${STARSHIP_START_TIME:$(('*')):'*'}'* ]]; do
+      # shellcheck disable=SC2016
+      ps0_prefix=${PS0%%'${STARSHIP_START_TIME:$(('*}
+      # shellcheck disable=SC2016
+      ps0_rest=${PS0#*'${STARSHIP_START_TIME:$(('}
+      ps0_rest=${ps0_rest#*')):'}
+      ps0_rest=${ps0_rest#*'}'}
+      PS0="${ps0_prefix}${ps0_rest}"
+    done
+    # shellcheck disable=SC2016
+    while [[ $PS0 == *'${STARSHIP_START_TIME:'*'}'* ]]; do
+      # shellcheck disable=SC2016
+      ps0_prefix=${PS0%%'${STARSHIP_START_TIME:'*}
+      # shellcheck disable=SC2016
+      ps0_rest=${PS0#*'${STARSHIP_START_TIME:'}
+      PS0="${ps0_prefix}${ps0_rest#*'}'}"
+    done
+    # shellcheck disable=SC2016
+    PS0=${PS0//'$(starship_preexec_ps0)'/}
+  fi
 
   # If sourced without functrace, Bash restores parent DEBUG traps on return;
   # neutralizing Starship hook functions ensures zero Starship execution either way.
   if declare -F starship_preexec >/dev/null 2>&1; then
     starship_preexec() { :; }
+  fi
+  if declare -F starship_preexec_all >/dev/null 2>&1; then
+    starship_preexec_all() { :; }
+  fi
+  if declare -F starship_preexec_ps0 >/dev/null 2>&1; then
+    starship_preexec_ps0() { :; }
   fi
   if declare -F starship_precmd >/dev/null 2>&1; then
     starship_precmd() { :; }
@@ -899,12 +952,15 @@ _fleet_prompt_register() {
     fi
 
     # Fallback command-start marker via PS0 when bash-preexec is absent.
+    # Append idempotently so existing PS0 hooks (e.g. Omarchy's _omarchy_set_title) stay intact.
     # shellcheck disable=SC2016
     local ps0_mark='${_fleet_prompt_noop[(_fleet_prompt_cmd_ran=1, _fleet_prompt_started_ms=EPOCHSECONDS*1000, 0)]}'
-    if ((_fleet_prompt_osc133)); then
-      PS0=$'\e]133;C\a'"$ps0_mark"
-    else
-      PS0="$ps0_mark"
+    if [[ ${PS0-} != *"_fleet_prompt_noop"* ]]; then
+      if ((_fleet_prompt_osc133)); then
+        PS0+=$'\e]133;C\a'"$ps0_mark"
+      else
+        PS0+="$ps0_mark"
+      fi
     fi
   fi
 }

@@ -165,6 +165,42 @@ array_pc_check="$(bash -c '
 ')"
 assert_eq "array PROMPT_COMMAND detaches starship & registers once" "$array_pc_check" "_mise_hook __zoxide_hook _fleet_prompt_precmd"
 
+# Omarchy PS0 coexistence: strip Omarchy-transformed Starship PS0 timer while
+# preserving `${| _omarchy_set_title; }`, and append fallback marker idempotently.
+omarchy_ps0_fallback="$(bash -c '
+  starship_preexec_ps0() { echo SHOULD_NOT_RUN; }
+  STARSHIP_PROMPT_COMMAND="_mise_hook_prompt_command"
+  PROMPT_COMMAND="starship_precmd;__zoxide_hook"
+  PS0='\''${STARSHIP_START_TIME:$((STARSHIP_START_TIME=${EPOCHREALTIME/[.,]/},STARSHIP_START_TIME/=1000,STARSHIP_PREEXEC_READY=0,0)):0}${| _omarchy_set_title; }'\''
+  source "'"$prompt_file"'"
+  source "'"$prompt_file"'"
+  printf "ps0=%s\n" "$PS0"
+  printf "pc=%s\n" "$PROMPT_COMMAND"
+  printf "spc=[%s]\n" "${STARSHIP_PROMPT_COMMAND-}"
+  printf "ps0fn=[%s]\n" "$(starship_preexec_ps0)"
+')"
+# shellcheck disable=SC2016
+want_ps0_fallback='${| _omarchy_set_title; }${_fleet_prompt_noop[(_fleet_prompt_cmd_ran=1, _fleet_prompt_started_ms=EPOCHSECONDS*1000, 0)]}'
+assert_eq "omarchy PS0 strips starship & keeps _omarchy_set_title (fallback, idempotent)" "$(printf '%s\n' "$omarchy_ps0_fallback" | sed -n 's/^ps0=//p')" "$want_ps0_fallback"
+assert_eq "omarchy restores STARSHIP_PROMPT_COMMAND" "$(printf '%s\n' "$omarchy_ps0_fallback" | sed -n 's/^pc=//p')" "_mise_hook_prompt_command; __zoxide_hook; _fleet_prompt_precmd"
+assert_eq "omarchy clears STARSHIP_PROMPT_COMMAND" "$(printf '%s\n' "$omarchy_ps0_fallback" | sed -n 's/^spc=//p')" "[]"
+assert_eq "neutralize starship_preexec_ps0" "$(printf '%s\n' "$omarchy_ps0_fallback" | sed -n 's/^ps0fn=//p')" "[]"
+
+# Upstream Starship PS0 form (`starship_preexec_ps0`) with bash-preexec loaded:
+# strips Starship fragment and leaves `_omarchy_set_title` untouched.
+upstream_ps0_preexec="$(bash -c '
+  __bp_imported=defined
+  preexec_functions=(starship_preexec_all _atuin_preexec)
+  precmd_functions=(starship_precmd _atuin_precmd)
+  PS0='\''${STARSHIP_START_TIME:$((STARSHIP_START_TIME="$(starship_preexec_ps0)",STARSHIP_PREEXEC_READY=0,0)):0}${| _omarchy_set_title; }'\''
+  source "'"$prompt_file"'"
+  printf "ps0=%s\n" "$PS0"
+  printf "preexec=%s\n" "${preexec_functions[*]}"
+')"
+# shellcheck disable=SC2016
+assert_eq "upstream PS0 strips starship_preexec_ps0 & keeps _omarchy_set_title" "$(printf '%s\n' "$upstream_ps0_preexec" | sed -n 's/^ps0=//p')" '${| _omarchy_set_title; }'
+assert_eq "detach starship_preexec_all from preexec_functions" "$(printf '%s\n' "$upstream_ps0_preexec" | sed -n 's/^preexec=//p')" "_atuin_preexec _fleet_prompt_preexec"
+
 # --- 3. Git repo: path, dirty counts, ahead/behind, stash, worktree, rebase, safety ---
 remote="$tmp/remote.git"
 git init -q --bare "$remote"

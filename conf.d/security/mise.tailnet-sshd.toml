@@ -26,3 +26,40 @@ program = "/usr/sbin/sshd"
 args = ["-D", "-f", "/etc/fleet/sshd_config.tailnet"]
 run_at_load = true
 keep_alive = true
+
+# Linux Plane 1 OpenSSH drop-in (numbered 10- so first-match wins ahead of
+# Arch's 20-systemd-userdb.conf and 99-archlinux.conf, and ahead of
+# /etc/ssh/sshd_config's AuthorizedKeysFile).
+[bootstrap.files."/etc/ssh/sshd_config.d/10-fleet-tailnet.conf"]
+os = "linux"
+source = "ssh/sshd_config.tailnet.linux"
+owner = "root"
+group = "root"
+mode = "0644"
+notify = ["sshd"]
+
+# System-scope systemd service (Linux-only; ignored on macOS by `mise bootstrap`,
+# `status`, and `plan`). Reloads or restarts when 10-fleet-tailnet.conf changes.
+[bootstrap.services.sshd]
+state = "running"
+enabled = true
+on_change = "reload_or_restart"
+
+# Linux host firewall (coexists with Omarchy's existing UFW rules such as
+# LocalSend and Docker DNS because `exclusive` defaults to false).
+# `allow_lockout = true` is required because `mise`'s SSH lockout guard expects
+# an unrestricted-interface rule, while Plane 1 intentionally scopes TCP 22
+# strictly to `tailscale0` (remote `fleet:deploy` connects over Tailscale).
+[bootstrap.linux.firewall]
+backend = "auto"
+default_incoming = "deny"
+default_outgoing = "allow"
+allow_lockout = true
+
+[[bootstrap.linux.firewall.rules]]
+name = "tailnet-ssh"
+direction = "incoming"
+action = "allow"
+protocol = "tcp"
+port = 22
+interface = "tailscale0"

@@ -2,6 +2,7 @@
 #MISE description="Preview host configuration drift and pending tool updates (read-only)"
 #USAGE flag "--json" help="Emit machine-readable JSON plan output"
 #USAGE flag "--detailed-exitcode" help="Return exit code 2 when bootstrap changes are pending"
+#USAGE flag "--unprivileged" help="Never prompt for sudo; report root-only resources as unknown"
 
 set -euo pipefail
 
@@ -15,6 +16,7 @@ fi
 
 json_out="${usage_json:-false}"
 detailed_exit="${usage_detailed_exitcode:-false}"
+unprivileged="${usage_unprivileged:-false}"
 
 plan_args=(bootstrap plan)
 if [[ "$json_out" == "true" ]]; then
@@ -23,11 +25,23 @@ fi
 if [[ "$detailed_exit" == "true" ]]; then
   plan_args+=(--detailed-exitcode)
 fi
+if [[ "$unprivileged" == "true" ]]; then
+  plan_args+=(--unprivileged)
+fi
 
 status=0
 mise "${plan_args[@]}" || status=$?
 
 if [[ "$json_out" != "true" ]]; then
+  if [[ "$(uname -s)" == "Linux" ]]; then
+    printf '\n--- User systemd unit drift (mise bootstrap linux systemd-units status) ---\n'
+    unit_rc=0
+    mise bootstrap linux systemd-units status --missing || unit_rc=$?
+    if [[ "$detailed_exit" == "true" && "$status" -eq 0 && "$unit_rc" -ne 0 ]]; then
+      status=2
+    fi
+  fi
+
   printf '\n--- Global tool drift (mise outdated --global) ---\n'
   mise outdated --global || true
 fi

@@ -33,13 +33,22 @@ done
 # 3. Preview fleet bootstrap drift without mutating files mid-update.
 if command -v mise >/dev/null 2>&1; then
   plan_rc=0
-  mise bootstrap plan --detailed-exitcode >/dev/null 2>&1 || plan_rc=$?
+  mise bootstrap plan --unprivileged --detailed-exitcode >/dev/null 2>&1 || plan_rc=$?
+  units_rc=0
+  mise bootstrap linux systemd-units status --missing >/dev/null 2>&1 || units_rc=$?
+
   if [[ "$plan_rc" -eq 2 ]]; then
-    log "Fleet bootstrap drift detected. Review with: mise bootstrap plan"
+    log "Fleet bootstrap drift detected. Review with: mise run -g fleet:plan"
   elif [[ "$plan_rc" -ne 0 ]]; then
-    warn "mise bootstrap plan exited with status $plan_rc (non-fatal)."
-  else
+    warn "mise bootstrap plan exited with status $plan_rc (non-fatal; review with: mise run -g fleet:plan)."
+  elif [[ "$units_rc" -eq 0 ]]; then
     log "Fleet bootstrap state matches declared config."
+  fi
+
+  if [[ "$units_rc" -eq 1 ]]; then
+    log "Fleet user systemd unit drift detected. Review with: mise bootstrap linux systemd-units status"
+  elif [[ "$units_rc" -ne 0 ]]; then
+    warn "mise bootstrap linux systemd-units status exited with status $units_rc (non-fatal)."
   fi
 fi
 

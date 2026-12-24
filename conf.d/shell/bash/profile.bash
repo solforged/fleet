@@ -18,8 +18,13 @@ if [[ "$OSTYPE" == darwin* ]]; then
   _fleet_path_prepend "/Applications/Tern.app/Contents/MacOS"
 fi
 
-_fleet_path_prepend "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
-_fleet_path_prepend "$HOME/.local/bin"
+# On Omarchy, /usr/share/omarchy/default/bash/env-bootstrap (via /etc/profile.d/omarchy.sh)
+# already orders PATH as agent-accounts/bin -> mise/shims -> ~/.local/bin -> system paths;
+# avoid prepending ahead of agent-accounts/bin or mise/shims.
+if [[ -z "${_OMARCHY_ENV_BOOTSTRAPPED:-}" ]]; then
+  _fleet_path_prepend "${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"
+  _fleet_path_prepend "$HOME/.local/bin"
+fi
 export PATH
 
 unset -f _fleet_path_prepend
