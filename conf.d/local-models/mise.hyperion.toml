@@ -9,5 +9,6 @@ FLEET_LOCAL_MODELS = "parakeet glimmer"
 
 [dotfiles]
 "~/.omp/agent/config.yml/local-glimmer" = { source = "glimmer.yml.tmpl", merge = true, format = "yaml", template = "tera" }
+"~/.omp/agent/extensions/glimmer-provider.mts" = { source = "extensions/glimmer-provider.mts", mode = "symlink" }
 "~/.omp/agent/extensions/muse-glimmer.ts" = { source = "extensions/muse-glimmer.ts", mode = "symlink" }
 "~/.local/bin/fleet-muse" = { source = "muse/fleet-muse", mode = "symlink" }
