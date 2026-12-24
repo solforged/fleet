@@ -2,9 +2,6 @@
 # (`omp` trait env; keep paths under `~/.omp/agent/` so `omp --profile` works).
 # Relative `source` paths resolve from `conf.d/agents/`.
 
-[tools]
-"github:can1357/oh-my-pi" = "latest"
-
 [dotfiles]
 # Shared global instructions
 "~/.omp/agent/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }

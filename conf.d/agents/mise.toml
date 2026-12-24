@@ -1,0 +1,16 @@
+# Agent CLI tools. Declared here, not in the `agents`/`omp`/`agy` trait files, so
+# they lock into the root `mise.lock` instead of one lockfile per trait. Every
+# host enables all three traits.
+
+[tools]
+# Isolated copy-on-write checkouts for parallel agent worktrees
+"github:stencil-hq/ovnfs" = "latest"
+
+# Headless Obsidian Sync (`ob`) for continuous ~/wiki synchronization
+"npm:obsidian-headless" = "latest"
+
+# Oh My Pi (`omp`) coding-agent harness
+"github:can1357/oh-my-pi" = "latest"
+
+# Antigravity CLI (`agy`)
+"aqua:google-antigravity/antigravity-cli" = "latest"

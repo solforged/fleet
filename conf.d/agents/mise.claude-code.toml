@@ -1,15 +1,12 @@
 # Opt-in Claude Code harness (`claude-code` trait env).
 # Passive by default: invoke on demand via `npx @anthropic-ai/claude-code`, or
-# uncomment `"npm:@anthropic-ai/claude-code" = "latest"` under `[tools]` if a
-# globally installed binary is desired.
+# add `"npm:@anthropic-ai/claude-code" = "latest"` to the sibling `mise.toml` if
+# a globally installed binary is desired.
 #
 # Keeps `~/.claude/` (no `CLAUDE_CONFIG_DIR`) so GUI/IDE extensions and
 # `/insights` stay aligned, and wires the `fnox` MCP server via the personal
 # plugin directory `~/.claude/skills/fleet-mcp` without touching `~/.claude.json`.
 # Relative `source` paths resolve from `conf.d/agents/`.
-
-# [tools]
-# "npm:@anthropic-ai/claude-code" = "latest"
 
 [dotfiles]
 # Shared global instructions

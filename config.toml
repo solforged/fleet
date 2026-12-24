@@ -11,6 +11,8 @@ experimental = true
 
 # Hybrid lockfile + PR-bump policy:
 # - Commit a single multi-platform global `mise.lock` (plus `locks/` sidecars).
+#   Declare `[tools]` only in `conf.d/<module>/mise.toml`: tools in a
+#   `mise.<env>.toml` lock into a separate `mise.<env>.lock`.
 # - Reconcile hosts deterministically via `mise install --locked`.
 # - Bump centrally via `mise run -g fleet:upgrade --bump --pr`.
 # Note: `self_update.auto`, `tool_update.*`, and `disable_tools` are

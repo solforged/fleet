@@ -22,7 +22,7 @@ tool_update.global_auto = false
 # Suppress unused Omarchy lazy shims declared in /etc/mise/conf.d/omarchy-tools.toml
 # so ~/.local/share/mise/shims does not intercept or lazy-install unwanted CLIs.
 # Tools we manage (e.g., node, gh, claude) stay enabled and are overridden cleanly
-# by conf.d/tools/mise.toml and conf.d/agents/mise.agents.toml.
+# by conf.d/tools/mise.toml and conf.d/agents/mise.toml.
 disable_tools = ["codex", "opencode"]
 
 [bootstrap.packages]
