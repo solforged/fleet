@@ -18,8 +18,9 @@
 # --- Out-of-band agent CLIs ---
 # - `agy` (Antigravity CLI): install via Google's official CLI installer until a
 #   stable packslip/github/npm release coordinate is published.
-# - `hermes` (NousResearch/hermes-agent): install on `hyperion` via `uv tool` or
-#   upstream release archive; Hermes Desktop is macOS-only.
+# - `hermes` (NousResearch/hermes-agent): install on `hyperion` via upstream
+#   `install.sh` (`~/.local/bin/hermes`) and the official macOS `.dmg` (see
+#   `conf.d/agents/mise.hermes.toml`).
 # - `claude-code`: invoke on demand (`npx @anthropic-ai/claude-code`) or add
 #   `"npm:@anthropic-ai/claude-code" = "latest"` if a global binary is desired.
 

@@ -1,0 +1,7 @@
+# Fleet overrides merged into ~/.hermes/config.yaml (0600).
+# Startup reads the raw profile config for secret sources; leave enablement
+# and references alone until a provider is enrolled.
+secrets:
+  onepassword:
+    binary_path: /opt/homebrew/bin/op
+    cache_ttl_seconds: 0

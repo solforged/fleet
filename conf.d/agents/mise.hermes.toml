@@ -1,0 +1,50 @@
+# Opt-in Hermes Agent harness (`hermes` trait env, `hyperion` only).
+# Install out of band via upstream `install.sh` (`~/.local/bin/hermes`) and the
+# official macOS `.dmg` (`Hermes.app`); avoid Homebrew CLI installs, bare
+# `uv tool install`, and `hermes gateway install` (this manifest owns the
+# LaunchAgent plist below).
+#
+# Keeps `~/.hermes` (do not override `HERMES_HOME` in Bash) so macOS GUI
+# launches of `Hermes.app` via Spotlight/Dock stay aligned with CLI/gateway.
+# Relative `source` paths resolve from `conf.d/agents/`.
+
+# System-level managed scope enforced on POSIX (lock down network listeners,
+# unattended approvals, secret redaction, and default vault enablement).
+[bootstrap.files."/etc/hermes/config.yaml"]
+os = "macos"
+owner = "root"
+group = "wheel"
+mode = "0644"
+content = """
+webapp:
+  host: "127.0.0.1"
+  public_url: ""
+platforms:
+  api_server:
+    enabled: false
+  webhook:
+    enabled: false
+  msgraph_webhook:
+    enabled: false
+approvals:
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+security:
+  redact_secrets: true
+vault:
+  onepassword:
+    enabled: false
+"""
+
+[dotfiles]
+# User-level 1Password CLI path & cache policy (0600, preserves user keys &
+# leaves provider enablement/references untouched until enrolled).
+"~/.hermes/config.yaml/fleet" = { source = "hermes/config.yaml", merge = true, format = "yaml", permissions = "0600" }
+
+# Managed gateway LaunchAgent rendered via `[dotfiles]` (`mode = "template"`)
+# instead of `[bootstrap.macos.launchd.agents]` so Hermes retains its required
+# `ai.hermes.gateway` label, `LimitLoadToSessionType = Aqua`, `ExitTimeOut = 60`,
+# and `Umask = 63`. Load with:
+#   launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/ai.hermes.gateway.plist
+"~/Library/LaunchAgents/ai.hermes.gateway.plist" = { source = "hermes/ai.hermes.gateway.plist.tmpl", mode = "template", permissions = "0644" }
