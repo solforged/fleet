@@ -1,4 +1,5 @@
-# Agent CLIs and coding-agent workflow tooling (loaded when `agents` env is active).
+# Shared agent CLIs, global instructions, skills, and hooks (`agents` trait env).
+# Node >= 24 (required by the ESM hooks below) is provided by `conf.d/tools/mise.toml`.
 #
 # Release-age & pinning policy:
 # - Global `minimum_release_age = "24h"` filters brand-new releases for 24 hours.
@@ -17,15 +18,19 @@
 # Headless Obsidian Sync (`ob`) for continuous ~/wiki synchronization
 "npm:obsidian-headless" = "latest"
 
-# --- Out-of-band / local-source agent tools ---
+# --- Out-of-band agent CLIs ---
 # - `agy` (Antigravity CLI): install via Google's official CLI installer until a
 #   stable packslip/github/npm release coordinate is published.
 # - `hermes` (NousResearch/hermes-agent): install on `hyperion` via `uv tool` or
 #   upstream release archive; Hermes Desktop is macOS-only.
 # - `claude-code`: invoke on demand (`npx @anthropic-ai/claude-code`) or add
 #   `"npm:@anthropic-ai/claude-code" = "latest"` if a global binary is desired.
-# - Local Rust tools installed from personal source checkouts:
-#   - `hy` (`~/src/hypomnema/scripts/install` -> `~/.local/bin/hy`)
-#   - `memo` (`solforged/memory-wiki`) and `mneme` (`solforged/mneme`)
-#   Once those repos publish signed packslip releases, declare them here as
-#   `"packslip:github.com/solforged/<repo>" = "latest"`.
+
+[dotfiles]
+"~/.agents/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+"~/.agents/skills" = { source = "skills", mode = "symlink-each" }
+"~/.local/bin/fleet-vale-post-edit" = { source = "hooks/vale-post-edit.mjs", mode = "symlink" }
+"~/.local/bin/fleet-diff-budget-stop" = { source = "hooks/diff-budget-stop.mjs", mode = "symlink" }
+"~/.local/bin/fleet-statusline" = { source = "hooks/statusline.mjs", mode = "symlink" }
+"~/.local/bin/fleet-ovnfs-worktree-create" = { source = "ovnfs/fleet-ovnfs-worktree-create", mode = "symlink" }
+"~/.local/bin/fleet-ovnfs-worktree-remove" = { source = "ovnfs/fleet-ovnfs-worktree-remove", mode = "symlink" }

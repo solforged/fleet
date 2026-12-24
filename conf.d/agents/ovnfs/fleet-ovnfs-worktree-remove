@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Agent WorktreeRemove hook backed by ovnfs copy-on-write checkouts.
+set -euo pipefail
+
+# Plain `ovnfs rm` refuses checkouts holding commits nothing else keeps.
+path="$(jq -er .worktree_path)"
+ovnfs rm "$(basename "$path")" >&2

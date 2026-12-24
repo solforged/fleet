@@ -59,7 +59,7 @@ usage = "latest"
 "aqua:denoland/deno" = "latest"
 node = "24"
 
-# --- XDG-conformant Vale + LLMTics prose linting (zero ~/.vale.ini in $HOME) ---
+# --- Vale + LLMTics prose linting ---
 [dotfiles]
 "~/.local/share/vale/styles/LLMTics" = { source = "vale/LLMTics", mode = "symlink-each" }
 "~/.config/vale/.vale.ini" = { source = "vale/vale.ini", mode = "symlink" }
