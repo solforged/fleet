@@ -100,7 +100,7 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 - **Discovery & precedence:** `$MISE_CONFIG_DIR` (`~/.config/mise`) loads `conf.d/<module>/mise.toml` → `mise.<env>.toml` → `config.toml` → optional `config.<host>.toml` / gitignored `config.local.toml`. Trait modules stay strictly additive; OS update policies live under `conf.d/os/` rather than root `config.toml`.
 - **Unified Bash 5 & XDG tools:** Every host runs Bash 5 with a zero-subprocess prompt (`prompt.bash`) and pure-Bash Fish-style `abbr` (`abbr.bash`), layered additively via `~/.bashrc/fleet`. `vale` + `LLMTics` stay strictly XDG (`~/.config/vale/.vale.ini`, `~/.local/share/vale/styles/LLMTics`, no `~/.vale.ini`) so project configs override cleanly.
 - **Provenance & lockfiles:** `fnox`, `hk`, and `packslip` install via `packslip:` with Sigstore signer pinning (`mise packslip pins`); other CLIs prefer `aqua:` → `github:` → `cargo:`, locked for `macos-arm64` and `linux-x64` with `minimum_release_age = "24h"`. macOS self-updates standalone `mise` daily; Omarchy leaves `/usr/bin/mise` to `pacman` / `omarchy update`.
-- **Two-plane SSH & secrets:** Tailscale SSH stays off everywhere. Plane 1 (tailnet OpenSSH TCP 22) serves `hyperion`, `amarna`, and `sigil` via `Fleet SSH` + YubiKey FIDO2 keys; Plane 2 (Tern UDP 8376) serves remote terminal sessions without shell access. Local commits stay unsigned; `git/pre-push` requires clean `gitleaks` and trusted `G` signatures before every push, and `sigil` verifies signatures fail-closed in `conf.d/security/ssh/signed-pull`. `fnox` merges `0600` config with `env = "exec"`, audit logging, and MCP `["exec", "request_secret"]`.
+- **Two-plane SSH & secrets:** Tailscale SSH stays off everywhere. Plane 1 (tailnet OpenSSH TCP 22) serves `hyperion`, `amarna`, and `sigil` via `Fleet SSH` + YubiKey FIDO2 keys; Plane 2 (Tern UDP 8376) serves remote terminal sessions without shell access. Local commits stay unsigned; `hk.pkl` + `git/pre-push` require clean `gitleaks` and trusted `G` signatures before pushing `main`, and `sigil` verifies signatures fail-closed in `conf.d/security/ssh/signed-pull`. `fnox` merges `0600` config with `env = "exec"`, audit logging, and MCP `["exec", "request_secret"]`.
 
 ### Opt-In Agent Harnesses & Local Models
 
@@ -123,10 +123,10 @@ The agent CLIs (`ovnfs`, `ob`, `omp`, `agy`) are declared in `conf.d/agents/mise
 | --- | --- |
 | `mise run -g fleet:plan` | Read-only `mise bootstrap plan`, Linux `systemd-units status`, and `mise outdated --global` drift report |
 | `mise run -g fleet:sync` | Pull repo, run platform OS updater (`omarchy update` or `brew`), reconcile bootstrap, re-assert `mise install --locked` |
+| `mise run -g fleet:test` | Run the JavaScript and Bash tests (also runs before each push) |
 | `mise bootstrap --update` | Fast-forward `~/.config/mise` and reconcile directly via `mise` |
 | `mise run -g fleet:lock` | Regenerate multi-platform `mise.lock` (`macos-arm64`, `linux-x64`) |
 | `mise run -g fleet:upgrade --bump --pr` | Upgrade tools, relock both platforms, and open a reviewable GitHub PR |
 | `mise run -g fleet:doctor` | Read-only audit (`mise` ownership, `~/.config/mise`, `packslip` pins, `fnox` `0600` + `env = false`, Bash 5, `hk`) |
-| `mise run -g fleet:test` | Run the JavaScript and Bash tests (also runs before each push) |
 | `mise run -g fleet:gc` | Prune unused `mise` tool versions, download caches, and Homebrew downloads |
 | `mise run -g fleet:deploy --host <alias>` | Push bootstrap config over Plane 1 OpenSSH (`--tag`/`--all` require `[bootstrap.remote.hosts]`) |
