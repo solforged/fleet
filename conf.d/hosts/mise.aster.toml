@@ -1,7 +1,4 @@
 # aster — secondary Apple Silicon laptop (leaf workstation).
-# Active traits (miserc.toml):
-#   workstation, macos-desktop, personal, agents, aster
-#
 # Leaf isolation (additive by trait omission):
 # - Exposes ONLY the `GitHub` key in 1Password SSH agent (`Fleet SSH` excluded).
 # - Omits `controller` (zero outbound fleet SSH aliases) and `tailnet-sshd`

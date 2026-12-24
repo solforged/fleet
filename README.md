@@ -115,7 +115,11 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 
 The agent CLIs (`ovnfs`, `ob`, `omp`, `agy`) are declared in `conf.d/agents/mise.toml` and install on every host, so they lock into the root `mise.lock`; toggling a trait off removes its configuration, not its CLI.
 
-**To toggle a trait off on a host:** remove it from the host's set in `miserc.toml` (or override `env` in `miserc.local.toml`), run `mise dot unapply <paths>` for its deployed symlinks/plists, unload any user service (`launchctl bootout` / `systemctl --user disable --now`), and run `mise prune`.
+**To toggle a trait off on a host:**
+
+1. Remove it from the host's set in `miserc.toml` (or override `env` in `miserc.local.toml`). Keep its `mise.<trait>.toml` files until the next step is done.
+2. Preview with `mise bootstrap unapply <trait> --dry-run`, then run it without `--dry-run`. This removes the dotfiles, files, directories, and user services that no other active trait declares ([`unapply`](https://mise.jdx.dev/bootstrap/modules.html)).
+3. Clean up what `unapply` leaves: the packages it lists, and any system service (`sudo launchctl bootout` / `sudo systemctl disable --now`).
 
 ## Day-2 Tasks
 
@@ -127,5 +131,5 @@ The agent CLIs (`ovnfs`, `ob`, `omp`, `agy`) are declared in `conf.d/agents/mise
 | `mise run -g fleet:lock` | Regenerate multi-platform `mise.lock` (`macos-arm64`, `linux-x64`) |
 | `mise run -g fleet:upgrade --bump --pr` | Upgrade tools, relock both platforms, and open a reviewable GitHub PR |
 | `mise run -g fleet:doctor` | Read-only audit (`mise` ownership, `~/.config/mise`, `packslip` pins, `fnox` `0600` + `env = false`, Bash 5, `hk`) |
-| `mise run -g fleet:gc` | Prune unused `mise` tool versions, download caches, and Homebrew downloads |
+| `mise run -g fleet:gc` | Prune unused `mise` tool versions and old Homebrew downloads (`--aggressive` also clears the `mise` and `uv` caches) |
 | `mise run -g fleet:deploy --host <alias>` | Push bootstrap config over Plane 1 OpenSSH (`--tag`/`--all` require `[bootstrap.remote.hosts]`) |

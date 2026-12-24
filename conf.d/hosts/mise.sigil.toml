@@ -1,7 +1,4 @@
 # sigil — always-on headless Mac Studio (leaf server).
-# Active traits (miserc.toml):
-#   headless, tailnet-sshd, personal, agents, auto-pull, sigil
-#
 # Headless leaf isolation (additive by trait omission):
 # - Omits `controller` (zero outbound fleet SSH aliases) and `macos-desktop`
 #   (no GUI casks, Dock apps, `skhd`, or `capslock-f13`).

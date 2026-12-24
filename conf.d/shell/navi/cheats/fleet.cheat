@@ -21,13 +21,13 @@ mise run fleet:lock
 # Bump locked tools and open an upgrade PR
 mise run fleet:upgrade --pr
 
-# Prune stale mise caches and unused tool versions
+# Prune unused tool versions and old Homebrew downloads
 mise run fleet:gc
 
 # Preview removing a specific trait environment's bootstrap changes
-mise -E <env> bootstrap unapply --dry-run
+mise bootstrap unapply <env> --dry-run
 
 # Verify unattended signed-pull on sigil without applying
 ~/.local/bin/fleet-signed-pull --check-only
 
-$ env: printf 'workstation\nmacos-desktop\ntailnet-sshd\ncontroller\nheadless\npersonal\nagents\ngaming\nomarchy\nauto-pull\n'
+$ env: printf 'workstation\nmacos-desktop\ntailnet-sshd\ncontroller\nheadless\npersonal\nagents\nomp\nagy\nclaude-code\nhermes\nlocal-models\ngaming\nomarchy\nauto-pull\n'

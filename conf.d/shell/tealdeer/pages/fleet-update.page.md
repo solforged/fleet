@@ -22,7 +22,7 @@
 
 `mise run fleet:upgrade --pr`
 
-- Prune stale `mise` downloads and unused tool installs:
+- Prune unused tool versions and old Homebrew downloads:
 
 `mise run fleet:gc`
 
