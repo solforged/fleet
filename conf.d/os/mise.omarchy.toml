@@ -70,6 +70,11 @@ disable_tools = ["codex", "opencode"]
 "aur:protontricks" = { env = "gaming" }
 "aur:umu-launcher" = { env = "gaming" }
 
+# Orrery wallpapers come from solforge-theme. The palettes are vendored in
+# omarchy/themes/, but the wallpapers are large binaries, so clone them instead.
+[bootstrap.repos]
+"~/.local/share/solforge-theme" = { url = "https://github.com/solforged/solforge-theme.git", ref = "77471acb6e1a0f11a8f60c0891c6e3102b652e9f" }
+
 # Cinque-ready Flatpak seam (uncomment if moving sandboxed GUI apps to Flatpak):
 # "flatpak:md.obsidian.Obsidian" = { env = "personal" }
 # "flatpak:org.signal.Signal" = { env = "personal" }
@@ -89,9 +94,13 @@ disable_tools = ["codex", "opencode"]
 "~/.config/omarchy/hooks/post-update.d" = { source = "omarchy/hooks/post-update.d", mode = "symlink-each" }
 "~/.config/omarchy/hooks/theme-set.d" = { source = "omarchy/hooks/theme-set.d", mode = "symlink-each" }
 
-# Optional seams when custom Quickshell plugins or custom colors.toml themes are added:
+# Orrery themes (`omarchy theme set orrery` / `orrery-light`).
+"~/.config/omarchy/themes" = { source = "omarchy/themes", mode = "symlink-each" }
+"~/.config/omarchy/themes/orrery/backgrounds" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-dark", mode = "symlink" }
+"~/.config/omarchy/themes/orrery-light/backgrounds" = { source = "~/.local/share/solforge-theme/wallpapers/orrery-light", mode = "symlink" }
+
+# Optional seam when custom Quickshell plugins are added:
 # "~/.config/omarchy/plugins" = { source = "omarchy/plugins", mode = "symlink-each" }
-# "~/.config/omarchy/themes" = { source = "omarchy/themes", mode = "symlink-each" }
 
 # GUI-mutated Omarchy shell configuration (edited by omarchy-settings & `omarchy plugin`).
 # Track history locally so rollbacks stay easy without fighting graphical edits.

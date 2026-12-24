@@ -76,7 +76,7 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 │   ├── hosts/            # Additive host deltas (hyperion, amarna, aster, sigil)
 │   ├── local-models/     # Parakeet dictation, Muse Glimmer, amarna llama.cpp GGUF
 │   ├── media/            # Cross-OS templated beets, yt-dlp, Linux viewers (mpv, imv, zathura)
-│   ├── os/               # macos/ (CLT, Homebrew, Touch ID sudo, skhd, defaults) & omarchy/ (README, Hyprland, hooks)
+│   ├── os/               # macos/ (CLT, Homebrew, Touch ID sudo, skhd, defaults) & omarchy/ (README, Hyprland, hooks, themes)
 │   ├── security/         # Two-plane SSH/Tern, 1Password agent, fnox merge, sigil signed-pull
 │   ├── shell/            # Unified Bash 5 (custom prompt + abbr), atuin, bat, btop, navi, tealdeer
 │   ├── terminals/        # ghostty/ & tern/ (themes, settings merges, Omarchy systemd unit)
