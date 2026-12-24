@@ -129,3 +129,17 @@ The agent CLIs (`ovnfs`, `ob`, `omp`, `agy`) are declared in `conf.d/agents/mise
 | `mise run -g fleet:doctor` | Read-only audit (`mise` ownership, `~/.config/mise`, `packslip` pins, `fnox` `0600` + `env = false`, Bash 5, `hk`) |
 | `mise run -g fleet:gc` | Prune unused `mise` tool versions, download caches, and Homebrew downloads |
 | `mise run -g fleet:deploy --host <alias>` | Push bootstrap config over Plane 1 OpenSSH (`--tag`/`--all` require `[bootstrap.remote.hosts]`) |
+
+### Landing Pull Requests
+
+Don't use GitHub's merge button on this repository. `sigil` only updates to a tip signed with Sol's key, and a commit that GitHub merges or rebases doesn't have that signature. Land each pull request from a checkout with the signing key:
+
+```sh
+git switch main && git pull --ff-only
+gh pr checkout <number> && git rebase main
+git switch main && git merge --ff-only -
+git sp                                   # sign the new commits, then push
+gh pr close <number> --delete-branch
+```
+
+This includes the pull requests that `fleet:upgrade --pr` opens. The last step is needed because signing changes the commit hashes, so GitHub doesn't see the pull request as merged.
