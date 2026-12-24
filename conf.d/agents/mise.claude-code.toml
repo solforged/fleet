@@ -12,7 +12,7 @@
 # Shared global instructions
 "~/.claude/CLAUDE.md" = { source = "shared/AGENTS.md", mode = "symlink" }
 
-# Shared portable skills (explicitly excluding `insights` to keep harnesses decoupled)
+# Shared portable skills
 "~/.claude/skills/commit" = { source = "skills/commit", mode = "symlink" }
 "~/.claude/skills/land" = { source = "skills/land", mode = "symlink" }
 "~/.claude/skills/pr" = { source = "skills/pr", mode = "symlink" }

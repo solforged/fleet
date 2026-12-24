@@ -24,10 +24,11 @@ export function facetCacheKey(harness, sessionId) {
   return `${harness}-${String(sessionId ?? "unknown").replace(/[^A-Za-z0-9._-]/g, "_")}.json`;
 }
 
+// Facets and reports summarize private sessions, so only the owner can read them.
 export function atomicWriteText(filePath, text) {
-  mkdirSync(dirname(filePath), { recursive: true });
+  mkdirSync(dirname(filePath), { recursive: true, mode: 0o700 });
   const tmp = `${filePath}.tmp.${process.pid}.${randomBytes(4).toString("hex")}`;
-  writeFileSync(tmp, text, "utf8");
+  writeFileSync(tmp, text, { encoding: "utf8", mode: 0o600 });
   renameSync(tmp, filePath);
 }
 
@@ -192,7 +193,7 @@ export async function extractFacets(opts) {
   summary.capped = Math.max(0, pending.length - batch.length);
   if (dryRun || batch.length === 0) return summary;
 
-  mkdirSync(facetsDir, { recursive: true });
+  mkdirSync(facetsDir, { recursive: true, mode: 0o700 });
   await mapWithConcurrency(batch, concurrency, async ({ record, cachePath, anomaly }, idx) => {
     onProgress?.(`extracting ${idx + 1}/${batch.length} (${record.harness}/${record.project})`);
     try {

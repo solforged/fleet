@@ -107,7 +107,7 @@ mise -E amarna bootstrap --adopt solforged/fleet --save-env --yes
 | Trait | Module | What It Manages |
 | --- | --- | --- |
 | `agents` | `conf.d/agents/mise.agents.toml` | Shared `~/.agents/{AGENTS.md,skills/}`, portable `fleet-*` hooks, reusable `fnox` MCP config |
-| `omp` | `conf.d/agents/mise.omp.toml` | `~/.omp/agent/` configs/extensions/commands, `/insights` skill + nightly `03:35` extractor |
+| `omp` | `conf.d/agents/mise.omp.toml` | `~/.omp/agent/` configs/extensions/commands, `/insights` command + nightly `03:35` extractor |
 | `agy` | `conf.d/agents/mise.agy.toml` | `~/.gemini/config/{AGENTS.md,skills/}`, `0600` settings/hooks/MCP merges |
 | `claude-code` | `conf.d/agents/mise.claude-code.toml` | Passive CLI, `~/.claude/` CLAUDE.md + shared skills, `fleet-mcp` plugin, Tera OS-aware `settings.json` |
 | `hermes` | `conf.d/agents/mise.hermes.toml` | `hyperion` only: `brew-cask:hermes-desktop`, `/etc/hermes/config.yaml`, `~/.hermes/config.yaml`, gateway plist |

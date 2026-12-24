@@ -26,11 +26,11 @@ resolve_script_dir() {
 }
 
 script_dir="$(resolve_script_dir "${BASH_SOURCE[0]}")"
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/fleet-insights"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/insights"
 lock_dir="$state_dir/extract.lock"
 lock_pid_file="$lock_dir/pid"
 
-mkdir -p "$state_dir"
+(umask 077 && mkdir -p "$state_dir")
 
 acquire_lock() {
   if mkdir "$lock_dir" 2>/dev/null; then

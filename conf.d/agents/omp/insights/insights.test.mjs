@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -411,6 +411,8 @@ test("parseJsonOutput, parseArgs, HTML report rendering, and symlinked wrappers 
     const saved = saveReport(dir, md, { html: true, date: "2026-12-21" });
     assert.ok(saved.markdownPath.endsWith("2026-12-21.md"));
     assert.ok(saved.htmlPath.endsWith("2026-12-21.html"));
+    assert.equal(statSync(saved.markdownPath).mode & 0o777, 0o600);
+    assert.equal(statSync(dirname(saved.markdownPath)).mode & 0o777, 0o700);
     const html = readFileSync(saved.htmlPath, "utf8");
     assert.match(html, /<table><thead><tr>/);
     assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
@@ -428,7 +430,7 @@ test("parseJsonOutput, parseArgs, HTML report rendering, and symlinked wrappers 
     const extractLink = join(dir, "fleet-insights-extract");
     symlinkSync(join(INSIGHTS_DIR, "fleet-insights-extract"), extractLink);
     const stateHome = join(dir, "xdg-state");
-    const lockDir = join(stateHome, "fleet-insights", "extract.lock");
+    const lockDir = join(stateHome, "insights", "extract.lock");
     const extractRes = spawnSync(extractLink, ["--dry-run", "--home", join(dir, "empty-home")], {
       encoding: "utf8",
       env: { ...process.env, XDG_STATE_HOME: stateHome },

@@ -15,12 +15,10 @@
 "~/.omp/agent/mcp.json/fnox" = { source = "shared/mcp-fnox.json", merge = true, format = "json", permissions = "0600" }
 
 # Shared skills (excluding `commit` — omp authors commit messages via its own role)
-# plus `/insights` skill
 "~/.omp/agent/skills/land" = { source = "skills/land", mode = "symlink-each" }
 "~/.omp/agent/skills/pr" = { source = "skills/pr", mode = "symlink-each" }
 "~/.omp/agent/skills/reviewing-change-complexity" = { source = "skills/reviewing-change-complexity", mode = "symlink-each" }
 "~/.omp/agent/skills/socratic-tutor" = { source = "skills/socratic-tutor", mode = "symlink-each" }
-"~/.omp/agent/skills/insights" = { source = "omp/skills/insights", mode = "symlink-each" }
 
 # Themes, slash commands (`grill-me`, `insights`), rules, and portable extensions
 "~/.omp/agent/themes" = { source = "omp/themes", mode = "symlink-each" }
